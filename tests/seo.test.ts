@@ -39,9 +39,9 @@ describe("SEO metadata", () => {
 
   it("publishes only indexable routes in the sitemap", () => {
     const entries = sitemap()
-    expect(entries.some((entry) => entry.url.endsWith("/algorithms"))).toBe(
-      true
-    )
+    expect(
+      entries.some((entry) => entry.url.endsWith("/learn/algorithms"))
+    ).toBe(true)
     expect(entries.some((entry) => entry.url.includes("/result"))).toBe(false)
     expect(
       entries.every((entry) => entry.url.startsWith(siteConfig.url.origin))

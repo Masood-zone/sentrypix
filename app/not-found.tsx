@@ -1,40 +1,41 @@
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowLeft, FileLock2, LockOpen } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
+
+import { FadeIn } from "@/components/motion"
+import { buttonVariants } from "@/components/ui/button"
 
 export default function NotFound() {
   return (
-    <section className="page-container grid min-h-[65svh] items-center py-16">
-      <div className="mx-auto grid w-full max-w-5xl items-center gap-8 rounded-2xl border bg-card p-8 shadow-sm sm:p-12 md:grid-cols-[1fr_auto]">
-        <div>
-          <span className="eyebrow">404 · Page not found</span>
-          <h1 className="mt-5 max-w-xl font-heading text-4xl font-bold tracking-tight sm:text-5xl">
-            We couldn’t find that page.
-          </h1>
-          <p className="mt-5 max-w-lg text-lg leading-8 text-muted-foreground">
-            The address may have changed. You can return home or start a file
-            protection task from here.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/" className="link-button">
-              <ArrowLeft className="size-4" /> Return home
-            </Link>
-            <Link href="/encrypt" className="link-button-outline">
-              <FileLock2 className="size-4" /> Encrypt a file
-            </Link>
-            <Link href="/decrypt" className="link-button-outline">
-              <LockOpen className="size-4" /> Decrypt a file
-            </Link>
-          </div>
-        </div>
+    <section className="page-container grid min-h-[65svh] place-items-center py-16">
+      <FadeIn className="text-center">
         <Image
           src="/android-chrome-512x512.png"
           alt=""
-          width={232}
-          height={232}
-          className="mx-auto size-48 object-contain sm:size-56"
+          width={120}
+          height={120}
+          className="mx-auto size-24 object-contain opacity-90"
         />
-      </div>
+        <p className="mt-6 font-mono text-sm text-muted-foreground">404</p>
+        <h1 className="mt-1 text-3xl font-semibold">Page not found</h1>
+        <div className="mt-6 flex flex-wrap justify-center gap-2">
+          <Link href="/" className={buttonVariants()}>
+            <ArrowLeft /> Home
+          </Link>
+          <Link
+            href="/encrypt"
+            className={buttonVariants({ variant: "outline" })}
+          >
+            Encrypt
+          </Link>
+          <Link
+            href="/decrypt"
+            className={buttonVariants({ variant: "outline" })}
+          >
+            Decrypt
+          </Link>
+        </div>
+      </FadeIn>
     </section>
   )
 }

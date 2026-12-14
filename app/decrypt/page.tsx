@@ -15,11 +15,11 @@ export default function DecryptPage() {
   return (
     <>
       <PageHero
-        eyebrow="Browser-local recovery"
-        title="Decrypt a File"
-        description="Choose an encrypted package. SentryPix detects its mode, verifies the required credentials, and restores the original bytes locally."
+        className="mx-auto max-w-2xl px-4 sm:px-6 lg:px-0"
+        title="Decrypt"
+        description="Open a .spx package to restore the original file."
       />
-      <section className="page-container pb-12">
+      <section className="page-container">
         <DecryptionWorkflow />
       </section>
     </>
