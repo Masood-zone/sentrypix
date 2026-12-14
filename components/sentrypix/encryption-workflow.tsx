@@ -114,7 +114,8 @@ export function EncryptionWorkflow() {
   const settings = useSettingsStore()
   const addHistory = useHistoryStore((state) => state.add)
   const { stage, setStage, setResult, reset } = useEncryptionStore()
-  const [mode, setMode] = React.useState<Mode>("secure")
+  const mode = useEncryptionStore((state) => state.mode)
+  const setMode = useEncryptionStore((state) => state.setMode)
   const [selected, setSelected] = React.useState<SelectedFile | null>(null)
   const [error, setError] = React.useState<string | null>(null)
   const [busy, setBusy] = React.useState(false)
@@ -135,6 +136,12 @@ export function EncryptionWorkflow() {
   })
   const password = useWatch({ control: form.control, name: "password" }) ?? ""
   const algorithm = useWatch({ control: form.control, name: "algorithm" })
+  const setClassicalAlgorithm = useEncryptionStore(
+    (state) => state.setClassicalAlgorithm
+  )
+  React.useEffect(() => {
+    if (algorithm) setClassicalAlgorithm(algorithm)
+  }, [algorithm, setClassicalAlgorithm])
 
   React.useEffect(() => {
     if (settings.generateKeyAutomatically)

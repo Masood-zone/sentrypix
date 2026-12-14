@@ -25,7 +25,13 @@ export interface EncryptionResult {
   integrityVerified: true
 }
 
+export type EncryptionMode = "secure" | "classical"
+
 interface EncryptionState {
+  mode: EncryptionMode
+  setMode: (mode: EncryptionMode) => void
+  classicalAlgorithm: ClassicalAlgorithm
+  setClassicalAlgorithm: (algorithm: ClassicalAlgorithm) => void
   result: EncryptionResult | null
   stage: ProcessingStage | null
   setStage: (stage: ProcessingStage | null) => void
@@ -34,6 +40,10 @@ interface EncryptionState {
 }
 
 export const useEncryptionStore = create<EncryptionState>((set) => ({
+  mode: "secure",
+  setMode: (mode) => set({ mode }),
+  classicalAlgorithm: "CAESAR_RAIL_FENCE",
+  setClassicalAlgorithm: (classicalAlgorithm) => set({ classicalAlgorithm }),
   result: null,
   stage: null,
   setStage: (stage) => set({ stage }),

@@ -15,12 +15,14 @@ import { cn } from "@/lib/utils"
 export function PageHero({
   eyebrow,
   title,
+  badge,
   description,
   children,
   className,
 }: {
   eyebrow?: ReactNode
   title: string
+  badge?: ReactNode
   description?: ReactNode
   children?: ReactNode
   className?: string
@@ -34,7 +36,10 @@ export function PageHero({
     >
       <div>
         {eyebrow && <span className="eyebrow mb-3">{eyebrow}</span>}
-        <h1 className="page-title">{title}</h1>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <h1 className="page-title">{title}</h1>
+          {badge}
+        </div>
         {description && <p className="page-lead">{description}</p>}
       </div>
       {children && <div className="flex flex-wrap gap-2">{children}</div>}
