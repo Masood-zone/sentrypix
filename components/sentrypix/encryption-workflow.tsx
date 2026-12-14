@@ -136,6 +136,12 @@ export function EncryptionWorkflow() {
   })
   const password = useWatch({ control: form.control, name: "password" }) ?? ""
   const algorithm = useWatch({ control: form.control, name: "algorithm" })
+  const setClassicalAlgorithm = useEncryptionStore(
+    (state) => state.setClassicalAlgorithm
+  )
+  React.useEffect(() => {
+    if (algorithm) setClassicalAlgorithm(algorithm)
+  }, [algorithm, setClassicalAlgorithm])
 
   React.useEffect(() => {
     if (settings.generateKeyAutomatically)
