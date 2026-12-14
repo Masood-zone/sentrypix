@@ -1,9 +1,26 @@
 import type { Metadata, Viewport } from "next"
+import { Geist_Mono, Inter, Inter_Tight } from "next/font/google"
 
 import "./globals.css"
 import { AppShell } from "@/components/layout/app-shell"
 import { ThemeProvider } from "@/components/theme-provider"
 import { siteConfig } from "@/lib/seo"
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+})
+const display = Inter_Tight({
+  subsets: ["latin"],
+  variable: "--font-display",
+  display: "swap",
+})
+const mono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
+  display: "swap",
+})
 
 export const metadata: Metadata = {
   metadataBase: siteConfig.url,
@@ -78,7 +95,11 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning className="antialiased">
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${inter.variable} ${display.variable} ${mono.variable} antialiased`}
+    >
       <body>
         <ThemeProvider>
           <AppShell>{children}</AppShell>

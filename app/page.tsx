@@ -1,19 +1,21 @@
 import type { Metadata } from "next"
-import Image from "next/image"
 import Link from "next/link"
 import {
   ArrowRight,
-  Building2,
-  FileCheck2,
   FileLock2,
-  HardDrive,
-  Landmark,
-  LockKeyhole,
+  FileUp,
+  KeyRound,
+  LockOpen,
+  Send,
+  ShieldCheck,
 } from "lucide-react"
 
-import { FeatureCard, Notice } from "@/components/sentrypix/ui"
+import { FadeIn, Stagger, StaggerItem } from "@/components/motion"
+import { HeroVisual } from "@/components/sentrypix/hero-visual"
 import { StructuredData } from "@/components/seo/structured-data"
+import { buttonVariants } from "@/components/ui/button"
 import { createPageMetadata } from "@/lib/seo"
+import { cn } from "@/lib/utils"
 
 export const metadata: Metadata = createPageMetadata({
   title: "Protect Confidential Files Before Transfer",
@@ -23,205 +25,97 @@ export const metadata: Metadata = createPageMetadata({
 })
 
 const steps = [
-  [
-    "01",
-    "Select",
-    "Choose any confidential file, from a report to a source archive.",
-  ],
-  [
-    "02",
-    "Protect",
-    "Encrypt it with a password using AES-256-GCM in this browser.",
-  ],
-  [
-    "03",
-    "Transfer",
-    "Send the .spx package through your usual approved channel.",
-  ],
-  [
-    "04",
-    "Restore",
-    "The recipient downloads it and decrypts it with SentryPix.",
-  ],
+  [FileUp, "Choose a file"],
+  [KeyRound, "Set a password"],
+  [Send, "Send the .spx"],
+  [LockOpen, "Recipient decrypts"],
 ] as const
 
 export default function HomePage() {
   return (
     <>
       <StructuredData />
-      <section className="border-b bg-[#112743] text-white dark:bg-[#152b46]">
-        <div className="page-container grid min-h-[520px] items-center gap-12 py-16 lg:grid-cols-[1.1fr_0.9fr] lg:py-20">
-          <div>
-            <span className="inline-flex rounded-md border border-white/25 px-3 py-1 text-xs font-semibold tracking-wide text-blue-100 uppercase">
-              Browser-based file protection
-            </span>
-            <h1 className="mt-7 max-w-3xl font-heading text-4xl leading-tight font-bold tracking-tight sm:text-5xl xl:text-[3.6rem]">
-              Protect confidential files before they leave your organization.
-            </h1>
-            <p className="mt-6 max-w-2xl text-lg leading-8 text-blue-100">
-              Encrypt locally, then exchange the protected package through the
-              email, intranet, cloud drive, or messaging platform you already
-              use.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link
-                href="/encrypt"
-                className="inline-flex min-h-11 items-center gap-2 rounded-md bg-white px-5 py-3 font-semibold text-[#112743] hover:bg-blue-100"
-              >
-                <FileLock2 className="size-4" /> Encrypt a File
-              </Link>
-              <Link
-                href="/decrypt"
-                className="inline-flex min-h-11 items-center gap-2 rounded-md border border-white/40 px-5 py-3 font-semibold hover:bg-white/10"
-              >
-                <LockKeyhole className="size-4" /> Decrypt a File
-              </Link>
-            </div>
-            <p className="mt-7 flex items-center gap-2 text-sm text-blue-100">
-              <HardDrive className="size-4" /> Your files are processed locally
-              in your browser.
-            </p>
-          </div>
-          <div className="rounded-lg border border-white/20 bg-white/5 p-5 shadow-xl sm:p-7">
-            <div className="flex items-center justify-between border-b border-white/20 pb-4">
-              <div>
-                <span className="text-sm font-semibold">
-                  File protection workflow
-                </span>
-                <p className="mt-1 text-xs text-blue-100">
-                  From sender to intended recipient
-                </p>
+      <section className="page-container pt-2">
+        <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[var(--hero-from)] to-[var(--hero-to)] text-white shadow-lift ring-1 ring-white/10">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.04)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)] bg-[size:44px_44px]"
+          />
+          <div className="relative grid items-center gap-12 px-6 py-14 sm:px-10 lg:min-h-[520px] lg:grid-cols-[1.1fr_0.9fr] lg:px-14 lg:py-20">
+            <FadeIn>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-3 py-1 text-xs font-medium text-blue-100">
+                <ShieldCheck className="size-3.5" /> Runs entirely in your
+                browser
+              </span>
+              <h1 className="mt-6 max-w-xl font-heading text-4xl leading-[1.08] font-semibold sm:text-5xl xl:text-6xl">
+                Lock files before you send them.
+              </h1>
+              <p className="mt-5 max-w-md text-lg text-blue-100/85">
+                AES-256 encryption, right here. Then share the way you already
+                do.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link
+                  href="/encrypt"
+                  className={cn(
+                    buttonVariants({ size: "lg" }),
+                    "bg-white text-[#112743] hover:bg-blue-50"
+                  )}
+                >
+                  <FileLock2 /> Encrypt a file
+                </Link>
+                <Link
+                  href="/decrypt"
+                  className={cn(
+                    buttonVariants({ size: "lg", variant: "outline" }),
+                    "border-white/25 bg-white/5 text-white hover:bg-white/10 hover:text-white dark:bg-white/5"
+                  )}
+                >
+                  <LockOpen /> Decrypt
+                </Link>
               </div>
-              <Image
-                src="/android-chrome-512x512.png"
-                alt=""
-                width={64}
-                height={64}
-                className="size-16 object-contain"
-              />
-            </div>
-            <div className="mt-5 space-y-3">
-              <FlowRow
-                number="1"
-                label="Confidential file"
-                detail="report.pdf"
-              />
-              <div className="ml-5 h-5 border-l border-dashed border-blue-200/70" />
-              <FlowRow
-                number="2"
-                label="Secure browser encryption"
-                detail="AES-256-GCM"
-              />
-              <div className="ml-5 h-5 border-l border-dashed border-blue-200/70" />
-              <FlowRow
-                number="3"
-                label="Protected package"
-                detail="protected-file.spx"
-              />
-              <div className="ml-5 h-5 border-l border-dashed border-blue-200/70" />
-              <FlowRow
-                number="4"
-                label="Existing transfer platform"
-                detail="Recipient decrypts"
-              />
-            </div>
+            </FadeIn>
+            <FadeIn delay={0.15}>
+              <HeroVisual />
+            </FadeIn>
           </div>
         </div>
       </section>
 
       <section className="page-container section-space">
-        <div className="max-w-3xl">
-          <span className="eyebrow">How it works</span>
-          <h2 className="page-title">
-            A protection step for the way you already share files
-          </h2>
-          <p className="page-lead">
-            SentryPix creates an encrypted package before transmission. It does
-            not replace your organization’s transfer tools.
-          </p>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h2 className="text-2xl font-semibold">How it works</h2>
+          <Link
+            href="/learn"
+            className="group inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
+          >
+            Learn more
+            <ArrowRight className="size-4 transition group-hover:translate-x-0.5" />
+          </Link>
         </div>
-        <ol className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          {steps.map(([number, title, copy]) => (
-            <li key={number} className="surface-card">
-              <span className="font-mono text-xs font-bold text-primary">
-                {number}
-              </span>
-              <h3 className="mt-5 text-xl font-bold">{title}</h3>
-              <p className="mt-3 text-sm leading-6 text-muted-foreground">
-                {copy}
-              </p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="border-y bg-card py-14">
-        <div className="page-container">
-          <div className="flex flex-wrap items-end justify-between gap-5">
-            <div>
-              <span className="eyebrow">Built for file exchange</span>
-              <h2 className="mt-4 max-w-3xl font-heading text-3xl font-bold">
-                Useful across organizational channels
-              </h2>
-            </div>
-            <Link
-              href="/guide"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
+        <Stagger
+          as="ol"
+          className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+        >
+          {steps.map(([Icon, label], index) => (
+            <StaggerItem
+              as="li"
+              key={label}
+              className="surface-card-interactive flex items-center gap-4"
             >
-              Read the guide <ArrowRight className="size-4" />
-            </Link>
-          </div>
-          <div className="mt-8 grid gap-4 md:grid-cols-3">
-            <FeatureCard icon={Building2} title="Technology teams">
-              Protect source archives, project documents and client deliverables
-              before external transfer.
-            </FeatureCard>
-            <FeatureCard icon={Landmark} title="Financial teams">
-              Protect financial reports and sensitive documents during
-              authorized branch or partner exchange.
-            </FeatureCard>
-            <FeatureCard icon={FileCheck2} title="Professional organizations">
-              Protect contracts, records and confidential correspondence before
-              sending.
-            </FeatureCard>
-          </div>
-        </div>
-      </section>
-
-      <section className="page-container grid gap-5 py-14 lg:grid-cols-[1fr_1fr]">
-        <Notice tone="success" title="Secure Mode is recommended">
-          Password-based AES-256-GCM authenticates encrypted packages and
-          protects file details inside the ciphertext. Share the password
-          separately from the package.
-        </Notice>
-        <Notice tone="warning" title="Classical Mode is educational">
-          Caesar and Rail Fence help explain substitution and transposition.
-          They are not suitable for protecting sensitive organizational
-          information.
-        </Notice>
+              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-secondary text-secondary-foreground">
+                <Icon className="size-5" />
+              </span>
+              <span>
+                <span className="block font-mono text-xs text-muted-foreground">
+                  0{index + 1}
+                </span>
+                <span className="font-medium">{label}</span>
+              </span>
+            </StaggerItem>
+          ))}
+        </Stagger>
       </section>
     </>
-  )
-}
-
-function FlowRow({
-  number,
-  label,
-  detail,
-}: {
-  number: string
-  label: string
-  detail: string
-}) {
-  return (
-    <div className="flex items-center justify-between gap-3 rounded-md border border-white/20 bg-white/10 p-3">
-      <div className="flex items-center gap-3">
-        <span className="grid size-9 place-items-center rounded-md bg-white/15 font-mono text-sm font-bold">
-          {number}
-        </span>
-        <span className="text-sm font-semibold">{label}</span>
-      </div>
-      <span className="hidden text-xs text-blue-100 sm:inline">{detail}</span>
-    </div>
   )
 }

@@ -1,6 +1,7 @@
 "use client"
 
-import { Eye, EyeOff, FileCheck2, FileKey2, LockOpen } from "lucide-react"
+import { FileKey2, LockOpen, PackageOpen } from "lucide-react"
+import { AnimatePresence, motion } from "motion/react"
 import { useRouter } from "next/navigation"
 import * as React from "react"
 import { useForm } from "react-hook-form"
@@ -8,7 +9,15 @@ import { toast } from "sonner"
 import { z } from "zod"
 
 import { FileDropzone } from "@/components/sentrypix/file-dropzone"
-import { Notice } from "@/components/sentrypix/ui"
+import { Hint } from "@/components/sentrypix/ui"
+import {
+  ErrorAlert,
+  FieldError,
+  PasswordInput,
+  SelectedFile,
+  StageProgress,
+  Steps,
+} from "@/components/sentrypix/workflow-parts"
 import { Button } from "@/components/ui/button"
 import { formatBytes, sanitizeFileName } from "@/lib/sentrypix/files"
 import { parseCipherPixPackage } from "@/lib/sentrypix/package"
@@ -54,6 +63,7 @@ export function DecryptionWorkflow() {
   const [error, setError] = React.useState<string | null>(null)
   const [noteWarning, setNoteWarning] = React.useState<string | null>(null)
   const [showPassword, setShowPassword] = React.useState(false)
+  const [shake, setShake] = React.useState(0)
   const noteInput = React.useRef<HTMLInputElement>(null)
   const form = useForm<FormValues>({
     defaultValues: { password: "", key: 47, rails: 3 },
@@ -136,7 +146,6 @@ export function DecryptionWorkflow() {
       const message =
         cause instanceof Error ? cause.message : "Invalid recovery note."
       setError(message)
-      toast.error(message)
     }
   }
 
@@ -227,7 +236,7 @@ export function DecryptionWorkflow() {
             ? cause.message
             : "These recovery values could not restore the file."
       setError(message)
-      toast.error(message)
+      setShake((value) => value + 1)
       if (settings.storeHistory)
         addHistory({
           id: crypto.randomUUID(),
@@ -254,206 +263,194 @@ export function DecryptionWorkflow() {
     selected?.mode === "legacy" ||
     (selected?.mode === "classical" && classicalAlgorithm !== "CAESAR")
 
-  return (
-    <form onSubmit={submit} className="space-y-6">
-      {!selected ? (
-        <FileDropzone
-          accept=".spx,.cpx,application/x-sentrypix,application/x-cipherpix"
-          title="Choose an encrypted package"
-          description="Select a .spx package or a legacy .cpx file. SentryPix inspects its format locally."
-          onFile={(file) => void selectPackage(file)}
-          disabled={busy}
-        />
-      ) : (
-        <div className="surface-card flex flex-wrap items-start justify-between gap-4">
-          <div className="flex min-w-0 gap-3">
-            <FileCheck2 className="size-9 shrink-0 text-primary" />
-            <div className="min-w-0">
-              <h2 className="truncate text-xl font-bold">
-                {selected.file.name}
-              </h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {formatBytes(selected.file.size)} ·{" "}
-                {selected.mode === "secure"
-                  ? "Secure AES-256-GCM"
-                  : selected.mode === "classical"
-                    ? "Classical / educational"
-                    : "Legacy CipherPix"}
-              </p>
-              {selected.metadata && (
-                <p className="mt-2 text-sm">
-                  Original file:{" "}
-                  <strong>{selected.metadata.originalFileName}</strong>
-                </p>
-              )}
-              {selected.mode === "secure" && (
-                <p className="mt-2 text-sm text-muted-foreground">
-                  Original file details are encrypted and appear after
-                  successful decryption.
-                </p>
-              )}
-            </div>
-          </div>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              setSelected(null)
-              workflow.reset()
-            }}
-          >
-            Choose another package
-          </Button>
-        </div>
-      )}
+  const errors = form.formState.errors
+  const modeLabel =
+    selected?.mode === "secure"
+      ? "AES-256-GCM"
+      : selected?.mode === "classical"
+        ? "Classical"
+        : "Legacy CipherPix"
 
-      {selected && (
-        <div className="surface-card max-w-xl space-y-4">
-          {selected.mode === "secure" ? (
-            <>
-              <h2 className="text-xl font-bold">Enter the package password</h2>
-              <label className="label" htmlFor="decrypt-password">
-                Password
-              </label>
-              <div className="flex gap-2">
-                <input
-                  id="decrypt-password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="off"
-                  className="field"
-                  {...form.register("password")}
-                  aria-invalid={Boolean(form.formState.errors.password)}
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="icon"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  onClick={() => setShowPassword((value) => !value)}
-                >
-                  {showPassword ? <EyeOff /> : <Eye />}
-                </Button>
-              </div>
-              {form.formState.errors.password && (
-                <p role="alert" className="text-sm text-destructive">
-                  {form.formState.errors.password.message}
-                </p>
-              )}
-            </>
+  return (
+    <form onSubmit={submit} className="mx-auto max-w-2xl" noValidate>
+      <div className="mb-5">
+        <Steps
+          steps={["Package", "Unlock", "Done"]}
+          current={selected ? 1 : 0}
+        />
+      </div>
+      <div className="surface-card space-y-5">
+        <AnimatePresence mode="wait" initial={false}>
+          {!selected ? (
+            <FileDropzone
+              key="dropzone"
+              accept=".spx,.cpx,application/x-sentrypix,application/x-cipherpix"
+              title="Choose an encrypted package"
+              description=".spx or legacy .cpx"
+              onFile={(file) => void selectPackage(file)}
+              disabled={busy}
+            />
           ) : (
-            <>
-              <h2 className="text-xl font-bold">
-                {selected.mode === "legacy"
-                  ? "Legacy recovery values"
-                  : "Classical recovery values"}
-              </h2>
-              <Notice tone="warning" title="Educational encryption">
-                Classical ciphers do not provide modern confidentiality. Use
-                Secure Mode for sensitive files.
-              </Notice>
-              <div className="grid gap-4 sm:grid-cols-2">
-                {needsCaesar && (
-                  <div>
-                    <label className="label" htmlFor="decrypt-key">
-                      Caesar key
-                    </label>
-                    <input
-                      id="decrypt-key"
-                      type="number"
-                      min="1"
-                      max="255"
-                      className="field"
-                      {...form.register("key", { valueAsNumber: true })}
-                      aria-invalid={Boolean(form.formState.errors.key)}
-                    />
-                    {form.formState.errors.key && (
-                      <p role="alert" className="mt-1 text-sm text-destructive">
-                        {form.formState.errors.key.message}
-                      </p>
-                    )}
-                  </div>
-                )}
-                {needsRails && (
-                  <div>
-                    <label className="label" htmlFor="decrypt-rails">
-                      Rail Fence rails
-                    </label>
-                    <select
-                      id="decrypt-rails"
-                      className="field"
-                      {...form.register("rails", { valueAsNumber: true })}
-                      aria-invalid={Boolean(form.formState.errors.rails)}
-                    >
-                      {Array.from({ length: 9 }, (_, index) => index + 2).map(
-                        (value) => (
-                          <option key={value} value={value}>
-                            {value}
-                          </option>
-                        )
-                      )}
-                    </select>
-                    {form.formState.errors.rails && (
-                      <p role="alert" className="mt-1 text-sm text-destructive">
-                        {form.formState.errors.rails.message}
-                      </p>
-                    )}
-                  </div>
-                )}
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => noteInput.current?.click()}
-              >
-                <FileKey2 /> Import recovery note
-              </Button>
-              <input
-                ref={noteInput}
-                type="file"
-                accept=".json,application/json"
-                className="sr-only"
-                aria-label="Import recovery note"
-                onChange={(event) => {
-                  if (event.target.files?.[0])
-                    void importNote(event.target.files[0])
-                }}
-              />
-              {noteWarning && (
-                <p
-                  role="alert"
-                  className="text-sm text-amber-700 dark:text-amber-300"
-                >
-                  {noteWarning}
-                </p>
-              )}
-            </>
+            <SelectedFile
+              key="file"
+              name={selected.file.name}
+              meta={
+                <>
+                  {formatBytes(selected.file.size)} · {modeLabel}
+                  {selected.metadata && (
+                    <> · contains {selected.metadata.originalFileName}</>
+                  )}
+                </>
+              }
+              icon={PackageOpen}
+              onRemove={() => {
+                setSelected(null)
+                setError(null)
+                workflow.reset()
+              }}
+              removeLabel="Choose another package"
+              disabled={busy}
+            />
           )}
-          <Button type="submit" size="lg" className="w-full" disabled={busy}>
-            <LockOpen /> {busy ? "Decrypting locally…" : "Decrypt file"}
-          </Button>
-        </div>
-      )}
-      <Notice title="Your package stays local">
-        Decryption and authentication run in your browser. SentryPix does not
-        upload the package or store your password.
-      </Notice>
-      {busy && (
-        <p
-          aria-live="polite"
-          className="surface-card font-semibold text-primary"
-        >
-          Processing locally:{" "}
-          {workflow.stage?.replaceAll("-", " ") ?? "reading package"}
-        </p>
-      )}
-      {error && (
-        <p
-          role="alert"
-          className="rounded-lg border border-destructive p-4 text-sm font-semibold text-destructive"
-        >
-          {error}
-        </p>
-      )}
+        </AnimatePresence>
+
+        <AnimatePresence initial={false}>
+          {selected && (
+            <motion.fieldset
+              key={selected.mode}
+              disabled={busy}
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              className="space-y-4 overflow-hidden"
+            >
+              {selected.mode === "secure" ? (
+                <div className="pt-1">
+                  <label className="label" htmlFor="decrypt-password">
+                    Password
+                  </label>
+                  <PasswordInput
+                    id="decrypt-password"
+                    autoComplete="off"
+                    autoFocus
+                    visible={showPassword}
+                    onToggleVisible={() => setShowPassword((value) => !value)}
+                    aria-invalid={Boolean(errors.password)}
+                    {...form.register("password")}
+                  />
+                  <FieldError message={errors.password?.message} />
+                </div>
+              ) : (
+                <div className="space-y-4 pt-1">
+                  <Hint tone="warning">
+                    Classical package · learning mode only.
+                  </Hint>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    {needsCaesar && (
+                      <div>
+                        <label className="label" htmlFor="decrypt-key">
+                          Caesar key
+                        </label>
+                        <input
+                          id="decrypt-key"
+                          type="number"
+                          min="1"
+                          max="255"
+                          className="field font-mono"
+                          {...form.register("key", { valueAsNumber: true })}
+                          aria-invalid={Boolean(errors.key)}
+                        />
+                        <FieldError message={errors.key?.message} />
+                      </div>
+                    )}
+                    {needsRails && (
+                      <div>
+                        <label className="label" htmlFor="decrypt-rails">
+                          Rails
+                        </label>
+                        <select
+                          id="decrypt-rails"
+                          className="field"
+                          {...form.register("rails", { valueAsNumber: true })}
+                          aria-invalid={Boolean(errors.rails)}
+                        >
+                          {Array.from(
+                            { length: 9 },
+                            (_, index) => index + 2
+                          ).map((value) => (
+                            <option key={value} value={value}>
+                              {value}
+                            </option>
+                          ))}
+                        </select>
+                        <FieldError message={errors.rails?.message} />
+                      </div>
+                    )}
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => noteInput.current?.click()}
+                  >
+                    <FileKey2 /> Import recovery note
+                  </Button>
+                  <input
+                    ref={noteInput}
+                    type="file"
+                    accept=".json,application/json"
+                    className="sr-only"
+                    aria-label="Import recovery note"
+                    onChange={(event) => {
+                      if (event.target.files?.[0])
+                        void importNote(event.target.files[0])
+                      event.target.value = ""
+                    }}
+                  />
+                  {noteWarning && <Hint tone="warning">{noteWarning}</Hint>}
+                </div>
+              )}
+            </motion.fieldset>
+          )}
+        </AnimatePresence>
+
+        <ErrorAlert message={error} shakeKey={shake} />
+
+        <AnimatePresence mode="wait" initial={false}>
+          {busy ? (
+            <StageProgress
+              key="progress"
+              stages={
+                selected?.mode === "secure"
+                  ? [
+                      "reading-package",
+                      "deriving-key",
+                      "authenticating",
+                      "restoring",
+                    ]
+                  : ["reading-package", "decrypting", "verifying"]
+              }
+              current={workflow.stage}
+            />
+          ) : (
+            <motion.div
+              key="submit"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+            >
+              <Button
+                type="submit"
+                size="lg"
+                className="w-full"
+                disabled={!selected}
+              >
+                <LockOpen /> Decrypt file
+              </Button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </form>
   )
 }

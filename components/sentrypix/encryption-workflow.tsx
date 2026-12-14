@@ -1,13 +1,14 @@
 "use client"
 
 import {
-  Eye,
-  EyeOff,
+  ChevronRight,
+  Copy,
+  Download,
   FileLock2,
-  KeyRound,
   RefreshCw,
-  Trash2,
+  Wand2,
 } from "lucide-react"
+import { AnimatePresence, motion } from "motion/react"
 import { useRouter } from "next/navigation"
 import * as React from "react"
 import { useForm, useWatch } from "react-hook-form"
@@ -15,8 +16,21 @@ import { toast } from "sonner"
 import { z } from "zod"
 
 import { FileDropzone } from "@/components/sentrypix/file-dropzone"
-import { Notice } from "@/components/sentrypix/ui"
+import { Hint } from "@/components/sentrypix/ui"
+import {
+  ErrorAlert,
+  FieldError,
+  fileIcon,
+  PasswordInput,
+  Reveal,
+  Segmented,
+  SelectedFile,
+  StageProgress,
+  Steps,
+  StrengthMeter,
+} from "@/components/sentrypix/workflow-parts"
 import { Button } from "@/components/ui/button"
+import { Dialog } from "@/components/ui/dialog"
 import { generateCaesarKey } from "@/lib/sentrypix/crypto"
 import { downloadBlob } from "@/lib/sentrypix/downloads"
 import {
@@ -108,6 +122,7 @@ export function EncryptionWorkflow() {
     null
   )
   const [showPassword, setShowPassword] = React.useState(false)
+  const [shake, setShake] = React.useState(0)
   const form = useForm<FormValues>({
     defaultValues: {
       outputName: "",
@@ -290,7 +305,7 @@ export function EncryptionWorkflow() {
           ? cause.message
           : "This browser could not encrypt the file."
       setError(message)
-      toast.error(message)
+      setShake((value) => value + 1)
       if (settings.storeHistory)
         addHistory({
           id: crypto.randomUUID(),
@@ -327,287 +342,293 @@ export function EncryptionWorkflow() {
     )
   }
 
+  const confirmPassword =
+    useWatch({ control: form.control, name: "confirmPassword" }) ?? ""
+  const passwordsMatch = password.length >= 12 && password === confirmPassword
+  const errors = form.formState.errors
+
   return (
-    <form onSubmit={submit} className="space-y-6">
-      <div
-        className="grid gap-4 md:grid-cols-2"
-        role="radiogroup"
-        aria-label="Encryption mode"
-      >
-        <ModeCard
-          mode="secure"
-          selected={mode === "secure"}
-          onSelect={() => selectMode("secure")}
-          title="Secure encryption"
-          badge="Recommended"
-          description="AES-256-GCM with a password. Choose this for confidential organizational files."
-        />
-        <ModeCard
-          mode="classical"
-          selected={mode === "classical"}
-          onSelect={() => selectMode("classical")}
-          title="Classical cryptography"
-          badge="Educational"
-          description="Explore Caesar and Rail Fence. These algorithms cannot protect sensitive information."
-        />
+    <form onSubmit={submit} className="mx-auto max-w-2xl" noValidate>
+      <div className="mb-5">
+        <Steps steps={["File", "Protect", "Done"]} current={selected ? 1 : 0} />
       </div>
-
-      {!selected ? (
-        <FileDropzone
-          accept="*/*"
-          title="Choose a file to encrypt"
-          description={`Select any non-empty file up to ${settings.maxFileSizeMb} MB. Documents, images, archives, media and code are supported.`}
-          onFile={(file) => void selectFile(file)}
-          disabled={busy}
-        />
-      ) : (
-        <div className="surface-card flex flex-wrap items-center justify-between gap-4">
-          <div className="flex min-w-0 items-center gap-3">
-            <FileLock2
-              className="size-9 shrink-0 text-primary"
-              aria-hidden="true"
-            />
-            <div className="min-w-0">
-              <p className="truncate font-semibold">{selected.file.name}</p>
-              <p className="text-sm text-muted-foreground">
-                {formatBytes(selected.file.size)} · {selected.mimeType}
-              </p>
-            </div>
-          </div>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setSelected(null)}
-            aria-label="Remove selected file"
-          >
-            <Trash2 /> Remove
-          </Button>
-        </div>
-      )}
-
       <div className="surface-card space-y-5">
-        <div>
-          <label className="label" htmlFor="output-name">
-            Output filename
-          </label>
-          <input
-            id="output-name"
-            className="field"
-            {...form.register("outputName")}
-            aria-invalid={Boolean(form.formState.errors.outputName)}
-          />
-          <FieldError message={form.formState.errors.outputName?.message} />
-          <p className="mt-1 text-xs text-muted-foreground">
-            The downloaded package uses the .spx extension.
-          </p>
-        </div>
-        {mode === "secure" ? (
-          <div className="grid gap-5 md:grid-cols-2">
-            <div>
-              <label className="label" htmlFor="secure-password">
-                Password
-              </label>
-              <div className="flex gap-2">
-                <input
-                  id="secure-password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="new-password"
-                  className="field"
-                  {...form.register("password")}
-                  aria-invalid={Boolean(form.formState.errors.password)}
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="icon"
-                  onClick={() => setShowPassword((value) => !value)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                >
-                  {showPassword ? <EyeOff /> : <Eye />}
-                </Button>
-              </div>
-              <FieldError message={form.formState.errors.password?.message} />
-              <p
-                className="mt-2 text-xs text-muted-foreground"
-                aria-live="polite"
-              >
-                Password strength:{" "}
-                <strong className="capitalize">
-                  {password ? passwordStrength(password) : "not entered"}
-                </strong>
-                . This is an estimate; use a unique password.
-              </p>
-            </div>
-            <div>
-              <label className="label" htmlFor="confirm-password">
-                Confirm password
-              </label>
-              <input
-                id="confirm-password"
-                type={showPassword ? "text" : "password"}
-                autoComplete="new-password"
-                className="field"
-                {...form.register("confirmPassword")}
-                aria-invalid={Boolean(form.formState.errors.confirmPassword)}
-              />
-              <FieldError
-                message={form.formState.errors.confirmPassword?.message}
-              />
-              <Button
-                type="button"
-                variant="outline"
-                className="mt-3"
-                onClick={() => {
-                  const generated = generateStrongPassword()
-                  form.setValue("password", generated, { shouldValidate: true })
-                  form.setValue("confirmPassword", generated, {
-                    shouldValidate: true,
-                  })
-                  setShowPassword(true)
-                }}
-              >
-                <KeyRound /> Generate strong password
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <div className="space-y-5">
-            <Notice tone="warning" title="For learning only">
-              Classical packages use reversible transformations and a separate
-              checksum. Do not use them for sensitive business, financial or
-              client files.
-            </Notice>
-            <div className="grid gap-5 md:grid-cols-3">
-              <div>
-                <label className="label" htmlFor="classical-algorithm">
-                  Algorithm
-                </label>
-                <select
-                  id="classical-algorithm"
-                  className="field"
-                  {...form.register("algorithm")}
-                >
-                  <option value="CAESAR">Caesar</option>
-                  <option value="RAIL_FENCE">Rail Fence</option>
-                  <option value="CAESAR_RAIL_FENCE">Caesar + Rail Fence</option>
-                </select>
-              </div>
-              {algorithm !== "RAIL_FENCE" && (
+        <Segmented
+          id="encrypt-mode"
+          label="Encryption mode"
+          value={mode}
+          onChange={selectMode}
+          options={[
+            { value: "secure", label: "Secure", badge: "Recommended" },
+            { value: "classical", label: "Classical" },
+          ]}
+        />
+        <Reveal show={mode === "classical"}>
+          <Hint tone="warning">Learning mode. Not for sensitive files.</Hint>
+        </Reveal>
+
+        <AnimatePresence mode="wait" initial={false}>
+          {!selected ? (
+            <FileDropzone
+              key="dropzone"
+              accept="*/*"
+              title="Choose a file to encrypt"
+              description={`any file up to ${settings.maxFileSizeMb} MB`}
+              onFile={(file) => void selectFile(file)}
+              disabled={busy}
+            />
+          ) : (
+            <SelectedFile
+              key="file"
+              name={selected.file.name}
+              meta={`${formatBytes(selected.file.size)} · ${selected.mimeType}`}
+              icon={fileIcon(selected.file.name, selected.mimeType)}
+              onRemove={() => setSelected(null)}
+              disabled={busy}
+            />
+          )}
+        </AnimatePresence>
+
+        <Reveal show={Boolean(selected)}>
+          <fieldset disabled={busy} className="space-y-5 pt-1">
+            {mode === "secure" ? (
+              <div className="space-y-4">
                 <div>
-                  <label className="label" htmlFor="caesar-key">
-                    Caesar key
+                  <label className="label" htmlFor="secure-password">
+                    Password
                   </label>
-                  <div className="flex gap-2">
-                    <input
-                      id="caesar-key"
-                      type="number"
-                      min="1"
-                      max="255"
-                      className="field"
-                      {...form.register("key", { valueAsNumber: true })}
-                    />
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="icon"
-                      aria-label="Generate Caesar key"
-                      onClick={() => form.setValue("key", generateCaesarKey())}
-                    >
-                      <RefreshCw />
-                    </Button>
-                  </div>
-                  <FieldError message={form.formState.errors.key?.message} />
+                  <PasswordInput
+                    id="secure-password"
+                    autoComplete="new-password"
+                    placeholder="At least 12 characters"
+                    visible={showPassword}
+                    onToggleVisible={() => setShowPassword((value) => !value)}
+                    aria-invalid={Boolean(errors.password)}
+                    {...form.register("password")}
+                    actions={
+                      <>
+                        {password && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label="Copy password"
+                            onClick={() => {
+                              void navigator.clipboard
+                                ?.writeText(password)
+                                .then(() => toast.success("Password copied"))
+                            }}
+                          >
+                            <Copy />
+                          </Button>
+                        )}
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label="Generate strong password"
+                          title="Generate strong password"
+                          onClick={() => {
+                            const generated = generateStrongPassword()
+                            form.setValue("password", generated, {
+                              shouldValidate: true,
+                            })
+                            form.setValue("confirmPassword", generated, {
+                              shouldValidate: true,
+                            })
+                            setShowPassword(true)
+                          }}
+                        >
+                          <Wand2 />
+                        </Button>
+                      </>
+                    }
+                  />
+                  <StrengthMeter
+                    strength={password ? passwordStrength(password) : "empty"}
+                  />
+                  <FieldError message={errors.password?.message} />
                 </div>
-              )}
-              {algorithm !== "CAESAR" && (
                 <div>
-                  <label className="label" htmlFor="rail-rails">
-                    Rail Fence rails
+                  <label className="label" htmlFor="confirm-password">
+                    Confirm password
+                  </label>
+                  <PasswordInput
+                    id="confirm-password"
+                    autoComplete="new-password"
+                    visible={showPassword}
+                    onToggleVisible={() => setShowPassword((value) => !value)}
+                    valid={passwordsMatch}
+                    aria-invalid={Boolean(errors.confirmPassword)}
+                    {...form.register("confirmPassword")}
+                  />
+                  <FieldError message={errors.confirmPassword?.message} />
+                </div>
+              </div>
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div>
+                  <label className="label" htmlFor="classical-algorithm">
+                    Algorithm
                   </label>
                   <select
-                    id="rail-rails"
+                    id="classical-algorithm"
                     className="field"
-                    {...form.register("rails", { valueAsNumber: true })}
+                    {...form.register("algorithm")}
                   >
-                    {Array.from({ length: 9 }, (_, index) => index + 2).map(
-                      (value) => (
-                        <option key={value} value={value}>
-                          {value}
-                        </option>
-                      )
-                    )}
+                    <option value="CAESAR">Caesar</option>
+                    <option value="RAIL_FENCE">Rail Fence</option>
+                    <option value="CAESAR_RAIL_FENCE">
+                      Caesar + Rail Fence
+                    </option>
                   </select>
+                </div>
+                {algorithm !== "RAIL_FENCE" && (
+                  <div>
+                    <label className="label" htmlFor="caesar-key">
+                      Caesar key
+                    </label>
+                    <div className="relative">
+                      <input
+                        id="caesar-key"
+                        type="number"
+                        min="1"
+                        max="255"
+                        className="field pr-11 font-mono"
+                        aria-invalid={Boolean(errors.key)}
+                        {...form.register("key", { valueAsNumber: true })}
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        className="absolute top-1.5 right-1.5"
+                        aria-label="Generate Caesar key"
+                        onClick={() =>
+                          form.setValue("key", generateCaesarKey())
+                        }
+                      >
+                        <RefreshCw />
+                      </Button>
+                    </div>
+                    <FieldError message={errors.key?.message} />
+                  </div>
+                )}
+                {algorithm !== "CAESAR" && (
+                  <div>
+                    <label className="label" htmlFor="rail-rails">
+                      Rails
+                    </label>
+                    <select
+                      id="rail-rails"
+                      className="field"
+                      {...form.register("rails", { valueAsNumber: true })}
+                    >
+                      {Array.from({ length: 9 }, (_, index) => index + 2).map(
+                        (value) => (
+                          <option key={value} value={value}>
+                            {value}
+                          </option>
+                        )
+                      )}
+                    </select>
+                  </div>
+                )}
+              </div>
+            )}
+
+            <details className="group">
+              <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
+                <ChevronRight className="size-4 transition-transform group-open:rotate-90" />
+                Options
+              </summary>
+              <div className="mt-3">
+                <label className="label" htmlFor="output-name">
+                  Output filename
+                </label>
+                <div className="flex items-center rounded-xl border border-input bg-background focus-within:border-ring focus-within:ring-4 focus-within:ring-ring/15 dark:bg-input/20">
+                  <input
+                    id="output-name"
+                    className="h-11 min-w-0 flex-1 bg-transparent px-3.5 text-sm outline-none"
+                    {...form.register("outputName")}
+                    aria-invalid={Boolean(errors.outputName)}
+                  />
+                  <span className="pr-3.5 font-mono text-sm text-muted-foreground">
+                    .spx
+                  </span>
+                </div>
+                <FieldError message={errors.outputName?.message} />
+              </div>
+            </details>
+          </fieldset>
+        </Reveal>
+
+        <ErrorAlert message={error} shakeKey={shake} />
+
+        <AnimatePresence mode="wait" initial={false}>
+          {busy ? (
+            <StageProgress
+              key="progress"
+              stages={
+                mode === "secure"
+                  ? ["reading", "deriving-key", "encrypting", "packaging"]
+                  : ["reading", "hashing", "verifying"]
+              }
+              current={stage}
+            />
+          ) : (
+            <motion.div
+              key="submit"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+            >
+              <Button
+                type="submit"
+                size="lg"
+                disabled={!selected}
+                className="w-full"
+              >
+                <FileLock2 /> Encrypt file
+              </Button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      <Dialog
+        open={Boolean(pendingValues)}
+        onClose={() => setPendingValues(null)}
+        title="Save your recovery values"
+        description="They aren’t stored in the package. You’ll need them to decrypt."
+      >
+        {pendingValues && (
+          <>
+            <div className="grid grid-cols-2 gap-2">
+              {pendingValues.algorithm !== "RAIL_FENCE" && (
+                <div className="rounded-xl border bg-muted/50 p-3">
+                  <p className="text-xs text-muted-foreground">Caesar key</p>
+                  <p className="font-mono text-xl font-semibold">
+                    {pendingValues.key}
+                  </p>
+                </div>
+              )}
+              {pendingValues.algorithm !== "CAESAR" && (
+                <div className="rounded-xl border bg-muted/50 p-3">
+                  <p className="text-xs text-muted-foreground">Rails</p>
+                  <p className="font-mono text-xl font-semibold">
+                    {pendingValues.rails}
+                  </p>
                 </div>
               )}
             </div>
-            <p className="text-sm text-muted-foreground">
-              Download the separate recovery note with the package and keep it
-              in a different place.
-            </p>
-          </div>
-        )}
-      </div>
-
-      <Notice title="Processed in this browser">
-        SentryPix reads and encrypts your file locally. The application has no
-        file-upload endpoint. Send the downloaded package through your usual
-        transfer platform and share the password separately.
-      </Notice>
-      {busy && (
-        <p
-          className="surface-card font-semibold text-primary"
-          aria-live="polite"
-        >
-          Processing locally: {stage?.replaceAll("-", " ") ?? "reading"}
-        </p>
-      )}
-      {error && (
-        <p
-          role="alert"
-          className="rounded-lg border border-destructive p-4 text-sm font-semibold text-destructive"
-        >
-          {error}
-        </p>
-      )}
-      <Button
-        type="submit"
-        size="lg"
-        disabled={!selected || busy}
-        className="w-full sm:w-auto"
-      >
-        <FileLock2 /> {busy ? "Encrypting locally…" : "Encrypt file"}
-      </Button>
-      {pendingValues && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4">
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="recovery-confirm-title"
-            className="surface-card w-full max-w-lg"
-          >
-            <h2 id="recovery-confirm-title" className="text-xl font-bold">
-              Save your classical recovery values
-            </h2>
-            <p className="mt-3 text-sm leading-6 text-muted-foreground">
-              The recovery values are not stored in the .spx package. Download
-              the note before continuing and keep it separately. Classical
-              encryption is educational only.
-            </p>
-            <div className="mt-4 rounded-md border bg-muted p-4 font-mono text-sm">
-              {pendingValues.algorithm !== "RAIL_FENCE" && (
-                <p>Caesar key: {pendingValues.key}</p>
-              )}
-              {pendingValues.algorithm !== "CAESAR" && (
-                <p>Rail Fence rails: {pendingValues.rails}</p>
-              )}
-            </div>
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => downloadPendingNote(pendingValues)}
               >
-                Download recovery note
+                <Download /> Download note
               </Button>
               <Button
                 type="button"
@@ -615,62 +636,12 @@ export function EncryptionWorkflow() {
                   if (pendingValues) void begin(pendingValues)
                 }}
               >
-                I saved the values · Continue
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => setPendingValues(null)}
-              >
-                Cancel
+                Saved · Continue
               </Button>
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </Dialog>
     </form>
   )
-}
-
-function ModeCard({
-  mode,
-  selected,
-  onSelect,
-  title,
-  badge,
-  description,
-}: {
-  mode: Mode
-  selected: boolean
-  onSelect: () => void
-  title: string
-  badge: string
-  description: string
-}) {
-  return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={selected}
-      onClick={onSelect}
-      className={`surface-card text-left transition hover:border-primary ${selected ? "border-primary bg-secondary/50" : ""}`}
-    >
-      <span className="text-xs font-bold tracking-wide text-primary uppercase">
-        {badge}
-      </span>
-      <span className="mt-2 block text-xl font-bold">{title}</span>
-      <span className="mt-2 block text-sm leading-6 text-muted-foreground">
-        {description}
-      </span>
-      <span className="sr-only">{mode} mode</span>
-    </button>
-  )
-}
-
-function FieldError({ message }: { message?: string }) {
-  return message ? (
-    <p className="mt-1 text-sm text-destructive" role="alert">
-      {message}
-    </p>
-  ) : null
 }
