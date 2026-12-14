@@ -21,7 +21,15 @@ import {
 export default function SettingsPage() {
   const settings = useSettingsStore()
   const clearHistory = useHistoryStore((state) => state.clear)
-  const { setTheme } = useTheme()
+  const { theme, setTheme } = useTheme()
+  // next-themes only knows the stored theme in the browser, so wait for mount.
+  const mounted = React.useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false
+  )
+  const activeTheme: ThemePreference =
+    mounted && (theme === "dark" || theme === "system") ? theme : "light"
   function updateTheme(theme: ThemePreference) {
     settings.update({ theme })
     setTheme(theme)
@@ -51,7 +59,7 @@ export default function SettingsPage() {
               <Segmented
                 id="theme"
                 label="Color theme"
-                value={settings.theme}
+                value={activeTheme}
                 onChange={updateTheme}
                 options={[
                   { value: "light", label: "Light" },
@@ -142,6 +150,10 @@ export default function SettingsPage() {
       </section>
     </>
   )
+}
+
+function subscribeNoop() {
+  return () => {}
 }
 
 function Group({
