@@ -3,10 +3,7 @@
 import { create } from "zustand"
 import { createJSONStorage, persist } from "zustand/middleware"
 
-export type ThemePreference = "light" | "dark" | "system"
-
 interface SettingsState {
-  theme: ThemePreference
   generateKeyAutomatically: boolean
   defaultRails: number
   verifyBeforeDownload: true
@@ -21,7 +18,6 @@ interface SettingsState {
 }
 
 export const defaultSettings = {
-  theme: "light" as ThemePreference,
   generateKeyAutomatically: true,
   defaultRails: 3,
   verifyBeforeDownload: true as const,
@@ -42,11 +38,15 @@ export const useSettingsStore = create<SettingsState>()(
     }),
     {
       name: "cipherpix-settings-v1",
-      version: 2,
+      version: 3,
       migrate: (persisted) => {
-        const old = persisted as Partial<SettingsState> & {
-          maxImageSizeMb?: number
+        const old = {
+          ...(persisted as Partial<SettingsState> & {
+            maxImageSizeMb?: number
+            theme?: unknown
+          }),
         }
+        delete old.theme
         return {
           ...old,
           maxFileSizeMb: old.maxFileSizeMb ?? old.maxImageSizeMb ?? 20,
@@ -54,7 +54,6 @@ export const useSettingsStore = create<SettingsState>()(
       },
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({
-        theme: state.theme,
         generateKeyAutomatically: state.generateKeyAutomatically,
         defaultRails: state.defaultRails,
         verifyBeforeDownload: state.verifyBeforeDownload,

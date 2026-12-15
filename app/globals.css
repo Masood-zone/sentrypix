@@ -2,12 +2,10 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
-
 /*
- * SentryPix theme — navy/blue palette (primary #122a50, secondary #eef3f9,
- * dark background #0d1728). Neutrals are tinted toward the navy hue (≈255°)
- * so surfaces read as one blue family in both modes.
+ * SentryPix theme — navy/blue palette (primary #122a50, secondary #eef3f9).
+ * Light mode only. Neutrals are tinted toward the navy hue (≈255°) so
+ * surfaces read as one blue family.
  */
 :root {
   --background: #f8fafc;
@@ -52,47 +50,6 @@
   --sidebar-accent-foreground: #16355c;
   --sidebar-border: oklch(0.91 0.014 255);
   --sidebar-ring: #406da7;
-}
-
-.dark {
-  --background: #0d1728;
-  --foreground: oklch(0.96 0.01 255);
-  --card: #14243a;
-  --card-foreground: oklch(0.96 0.01 255);
-  --popover: #14243a;
-  --popover-foreground: oklch(0.96 0.01 255);
-  --primary: #a8c8ee;
-  --primary-foreground: #10233b;
-  --secondary: #1b304b;
-  --secondary-foreground: #e1ecfa;
-  --muted: oklch(0.28 0.035 255);
-  --muted-foreground: oklch(0.74 0.03 255);
-  --accent: oklch(0.3 0.04 255);
-  --accent-foreground: oklch(0.96 0.01 255);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(0.85 0.04 255 / 12%);
-  --input: oklch(0.85 0.04 255 / 16%);
-  --ring: #7fa8dc;
-  --success: #62db8a;
-  --warning: #f4b56a;
-  --brand-glow: oklch(0.75 0.11 255 / 0.25);
-  --hero-from: #0b1626;
-  --hero-to: #17304f;
-  --shadow-soft: 0 1px 2px oklch(0 0 0 / 0.25), 0 4px 16px oklch(0 0 0 / 0.2);
-  --shadow-lift: 0 2px 4px oklch(0 0 0 / 0.3), 0 16px 40px oklch(0 0 0 / 0.35);
-  --chart-1: oklch(0.87 0.03 255);
-  --chart-2: oklch(0.7 0.08 255);
-  --chart-3: oklch(0.55 0.1 258);
-  --chart-4: oklch(0.45 0.09 258);
-  --chart-5: oklch(0.35 0.07 258);
-  --sidebar: #111f33;
-  --sidebar-foreground: oklch(0.96 0.01 255);
-  --sidebar-primary: #a8c8ee;
-  --sidebar-primary-foreground: #10233b;
-  --sidebar-accent: oklch(0.3 0.04 255);
-  --sidebar-accent-foreground: oklch(0.96 0.01 255);
-  --sidebar-border: oklch(0.85 0.04 255 / 12%);
-  --sidebar-ring: #7fa8dc;
 }
 
 @theme inline {
@@ -201,7 +158,7 @@
     @apply mt-2 max-w-2xl text-base text-muted-foreground;
   }
   .field {
-    @apply h-11 w-full rounded-xl border border-input bg-background px-3.5 text-sm shadow-xs transition outline-none placeholder:text-muted-foreground focus:border-ring focus:ring-4 focus:ring-ring/15 aria-invalid:border-destructive aria-invalid:ring-destructive/15 dark:bg-input/20;
+    @apply h-11 w-full rounded-xl border border-input bg-background px-3.5 text-sm shadow-xs transition outline-none placeholder:text-muted-foreground focus:border-ring focus:ring-4 focus:ring-ring/15 aria-invalid:border-destructive aria-invalid:ring-destructive/15;
   }
   .label {
     @apply mb-1.5 block text-sm font-medium;

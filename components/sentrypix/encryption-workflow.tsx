@@ -591,7 +591,7 @@ export function EncryptionWorkflow() {
                 <label className="label" htmlFor="output-name">
                   Output filename
                 </label>
-                <div className="flex items-center rounded-xl border border-input bg-background focus-within:border-ring focus-within:ring-4 focus-within:ring-ring/15 dark:bg-input/20">
+                <div className="flex items-center rounded-xl border border-input bg-background focus-within:border-ring focus-within:ring-4 focus-within:ring-ring/15">
                   <input
                     id="output-name"
                     className="h-11 min-w-0 flex-1 bg-transparent px-3.5 text-sm outline-none"

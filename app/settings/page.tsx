@@ -2,38 +2,19 @@
 
 import { RotateCcw, Trash2 } from "lucide-react"
 import { motion } from "motion/react"
-import { useTheme } from "next-themes"
 import * as React from "react"
 import { toast } from "sonner"
 
 import { FadeIn, spring } from "@/components/motion"
 import { PageHero } from "@/components/sentrypix/ui"
-import { Segmented } from "@/components/sentrypix/workflow-parts"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { useHistoryStore } from "@/stores/history-store"
-import {
-  defaultSettings,
-  type ThemePreference,
-  useSettingsStore,
-} from "@/stores/settings-store"
+import { useSettingsStore } from "@/stores/settings-store"
 
 export default function SettingsPage() {
   const settings = useSettingsStore()
   const clearHistory = useHistoryStore((state) => state.clear)
-  const { theme, setTheme } = useTheme()
-  // next-themes only knows the stored theme in the browser, so wait for mount.
-  const mounted = React.useSyncExternalStore(
-    subscribeNoop,
-    () => true,
-    () => false
-  )
-  const activeTheme: ThemePreference =
-    mounted && (theme === "dark" || theme === "system") ? theme : "light"
-  function updateTheme(theme: ThemePreference) {
-    settings.update({ theme })
-    setTheme(theme)
-  }
   return (
     <>
       <PageHero
@@ -45,7 +26,6 @@ export default function SettingsPage() {
           variant="ghost"
           onClick={() => {
             settings.reset()
-            setTheme(defaultSettings.theme)
             toast.success("Settings reset")
           }}
         >
@@ -53,25 +33,7 @@ export default function SettingsPage() {
         </Button>
       </PageHero>
       <section className="page-container max-w-3xl space-y-6">
-        <Group title="Appearance" delay={0}>
-          <Item label="Theme">
-            <div className="w-64">
-              <Segmented
-                id="theme"
-                label="Color theme"
-                value={activeTheme}
-                onChange={updateTheme}
-                options={[
-                  { value: "light", label: "Light" },
-                  { value: "dark", label: "Dark" },
-                  { value: "system", label: "Auto" },
-                ]}
-              />
-            </div>
-          </Item>
-        </Group>
-
-        <Group title="Files" delay={0.05}>
+        <Group title="Files" delay={0}>
           <Item label="Max file size">
             <select
               aria-label="Maximum original file size"
@@ -88,7 +50,7 @@ export default function SettingsPage() {
           </Item>
         </Group>
 
-        <Group title="Classical mode" delay={0.1}>
+        <Group title="Classical mode" delay={0.05}>
           <Item label="Default rails">
             <select
               aria-label="Default Rail Fence rails"
@@ -128,7 +90,7 @@ export default function SettingsPage() {
           />
         </Group>
 
-        <Group title="Privacy" delay={0.15}>
+        <Group title="Privacy" delay={0.1}>
           <Switch
             label="Keep activity history"
             checked={settings.storeHistory}
@@ -150,10 +112,6 @@ export default function SettingsPage() {
       </section>
     </>
   )
-}
-
-function subscribeNoop() {
-  return () => {}
 }
 
 function Group({

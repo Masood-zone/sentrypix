@@ -51,10 +51,10 @@ type Tone = "info" | "warning" | "success"
 
 const toneStyles: Record<Tone, string> = {
   warning:
-    "border-amber-300/70 bg-amber-50 text-amber-950 dark:border-amber-500/25 dark:bg-amber-400/10 dark:text-amber-100",
+    "border-amber-300/70 bg-amber-50 text-amber-950",
   success:
-    "border-green-300/70 bg-green-50 text-green-950 dark:border-green-500/25 dark:bg-green-400/10 dark:text-green-100",
-  info: "border-blue-200 bg-blue-50/70 text-blue-950 dark:border-blue-400/20 dark:bg-blue-400/10 dark:text-blue-100",
+    "border-green-300/70 bg-green-50 text-green-950",
+  info: "border-blue-200 bg-blue-50/70 text-blue-950",
 }
 const toneIcons: Record<Tone, LucideIcon> = {
   warning: AlertTriangle,

@@ -68,7 +68,7 @@ export default function HomePage() {
                   href="/decrypt"
                   className={cn(
                     buttonVariants({ size: "lg", variant: "outline" }),
-                    "border-white/25 bg-white/5 text-white hover:bg-white/10 hover:text-white dark:bg-white/5"
+                    "border-white/25 bg-white/5 text-white hover:bg-white/10 hover:text-white"
                   )}
                 >
                   <LockOpen /> Decrypt

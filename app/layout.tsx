@@ -3,7 +3,6 @@ import { Geist_Mono, Inter, Inter_Tight } from "next/font/google"
 
 import "./globals.css"
 import { AppShell } from "@/components/layout/app-shell"
-import { ThemeProvider } from "@/components/theme-provider"
 import { siteConfig } from "@/lib/seo"
 
 const inter = Inter({
@@ -94,13 +93,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      suppressHydrationWarning
       className={`${inter.variable} ${display.variable} ${mono.variable} antialiased`}
     >
       <body>
-        <ThemeProvider>
-          <AppShell>{children}</AppShell>
-        </ThemeProvider>
+        <AppShell>{children}</AppShell>
       </body>
     </html>
   )

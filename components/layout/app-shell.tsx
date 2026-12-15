@@ -9,13 +9,10 @@ import {
   History,
   LockOpen,
   Menu,
-  Moon,
   Settings,
-  Sun,
   X,
 } from "lucide-react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
-import { useTheme } from "next-themes"
 import * as React from "react"
 import { Toaster } from "sonner"
 
@@ -54,21 +51,6 @@ function Brand() {
       />
       SentryPix
     </Link>
-  )
-}
-
-function ThemeButton() {
-  const { resolvedTheme, setTheme } = useTheme()
-  return (
-    <Button
-      variant="ghost"
-      size="icon"
-      onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-      aria-label="Toggle color theme"
-    >
-      <Sun className="hidden size-[1.1rem] dark:block" />
-      <Moon className="size-[1.1rem] dark:hidden" />
-    </Button>
   )
 }
 
@@ -152,7 +134,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <item.icon className="size-[1.1rem]" />
               </Link>
             ))}
-            <ThemeButton />
             <Button
               ref={menuButton}
               variant="ghost"
