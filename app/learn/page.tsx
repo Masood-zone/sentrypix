@@ -31,7 +31,7 @@ const sections: [string, string, string, LucideIcon][] = [
   [
     "/learn/algorithms",
     "Algorithms",
-    "Play with Caesar and Rail Fence; compare with AES.",
+    "How Secure Mode encrypts with AES-256-GCM.",
     Sigma,
   ],
   ["/learn/about", "About", "The project and its author.", Info],

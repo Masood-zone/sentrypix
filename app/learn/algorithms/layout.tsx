@@ -5,7 +5,7 @@ import { createPageMetadata } from "@/lib/seo"
 export const metadata: Metadata = createPageMetadata({
   title: "Algorithm Explorer",
   description:
-    "Interactive Caesar and Rail Fence demonstrations, compared with AES-256-GCM authenticated encryption.",
+    "How SentryPix Secure Mode uses PBKDF2 and AES-256-GCM authenticated encryption.",
   path: "/learn/algorithms",
 })
 
