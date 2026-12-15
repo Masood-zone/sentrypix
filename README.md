@@ -6,7 +6,7 @@ SentryPix protects confidential files before they are transferred through an org
 
 ## Run and verify
 
-The app uses Next.js 16, React 19, TypeScript, Tailwind CSS 4, shadcn/ui, Zustand, Zod, Web Workers, Web Crypto and Vitest. There is no database, authentication, file-upload API, or cloud file store.
+The app uses Next.js 16, React 19, TypeScript, Tailwind CSS 4, shadcn/ui, Motion, Zustand, Zod, Web Workers, Web Crypto and Vitest. There is no database, authentication, file-upload API, or cloud file store.
 
 ```bash
 pnpm install --frozen-lockfile
@@ -50,4 +50,6 @@ Old CipherPix `.cpx` packages are recognized by `CPX1` and can still be decrypte
 
 `workers/cipher.worker.ts` performs derivation and transformations away from the UI thread. `stores/workflow-store.ts` holds temporary results in memory, while settings and activity summaries may use localStorage. History can include filename, operation, mode, file size, result, processing time and date; it never includes passwords, keys, file contents, packages or recovery notes. Result data is lost on refresh by design.
 
-The app has Home, Encrypt, Decrypt, Algorithms, Security, Guide, History, Settings and About routes. The Security page describes browser and recipient limitations without absolute security claims.
+The main navigation is Encrypt, Decrypt and Learn, with History and Settings as header icons. Learn (`/learn`) groups the Guide, Security, Algorithms and About pages; the old `/guide`, `/security`, `/algorithms` and `/about` URLs permanently redirect there. The Security page describes browser and recipient limitations without absolute security claims.
+
+The UI uses the `motion` library for transitions. Every animation respects `prefers-reduced-motion`.

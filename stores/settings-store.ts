@@ -21,7 +21,7 @@ interface SettingsState {
 }
 
 export const defaultSettings = {
-  theme: "system" as const,
+  theme: "light" as ThemePreference,
   generateKeyAutomatically: true,
   defaultRails: 3,
   verifyBeforeDownload: true as const,

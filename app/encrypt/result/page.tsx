@@ -1,132 +1,106 @@
 "use client"
 
-import { CheckCircle2, Download, FileKey2 } from "lucide-react"
-import Image from "next/image"
+import {
+  Clock,
+  Download,
+  FileKey2,
+  HardDrive,
+  KeyRound,
+  ShieldCheck,
+} from "lucide-react"
 import Link from "next/link"
 
-import { LostResult, Notice } from "@/components/sentrypix/ui"
+import { FadeIn, Stagger, StaggerItem, SuccessCheck } from "@/components/motion"
+import { Hint, LostResult } from "@/components/sentrypix/ui"
+import { Steps } from "@/components/sentrypix/workflow-parts"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { downloadBlob } from "@/lib/sentrypix/downloads"
 import { formatBytes } from "@/lib/sentrypix/files"
+import { cn } from "@/lib/utils"
 import { useEncryptionStore } from "@/stores/workflow-store"
 
 export default function EncryptionResultPage() {
   const { result, reset } = useEncryptionStore()
   if (!result) return <LostResult operation="encryption" />
+  const secure = result.mode === "secure"
   return (
     <section className="page-container section-space">
-      <span className="eyebrow">
-        <CheckCircle2 className="size-4" /> Package ready
-      </span>
-      <h1 className="page-title">Your encrypted package is ready</h1>
-      <p className="page-lead">
-        Download the .spx file and send it through your usual transfer platform.
-        The recipient can restore the original file in SentryPix.
-      </p>
-      <div className="mt-8 grid max-w-5xl gap-5 lg:grid-cols-[1.4fr_1fr]">
-        <div className="surface-card">
-          <div className="flex items-start gap-3">
-            <Image
-              src="/android-chrome-192x192.png"
-              alt=""
-              width={48}
-              height={48}
-              className="size-12 shrink-0 object-contain"
-            />
-            <div className="min-w-0">
-              <h2 className="text-xl font-bold break-all">
-                {result.encryptedFileName}
-              </h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {result.mode === "secure"
-                  ? "Secure · AES-256-GCM"
-                  : `Classical / educational · ${result.algorithm.replaceAll("_", " + ")}`}
-              </p>
-            </div>
-          </div>
-          <dl className="mt-6 grid gap-4 border-t pt-5 text-sm sm:grid-cols-2">
-            <Detail label="Original file" value={result.originalFileName} />
-            <Detail
-              label="Package size"
-              value={formatBytes(result.encryptedSize)}
-            />
-            <Detail
-              label="Processing time"
-              value={`${result.durationMs.toFixed(1)} ms`}
-            />
-            <Detail
-              label="Mode"
-              value={result.mode === "secure" ? "Secure" : "Classical"}
-            />
-          </dl>
-          <button
-            className="link-button mt-6 w-full"
+      <div className="mx-auto max-w-2xl">
+        <div className="mb-5">
+          <Steps steps={["File", "Protect", "Done"]} current={3} />
+        </div>
+        <FadeIn className="surface-card text-center">
+          <SuccessCheck className="mx-auto size-16" />
+          <h1 className="mt-4 text-2xl font-semibold">Package ready</h1>
+          <p className="mx-auto mt-1 max-w-md font-mono text-sm break-all text-muted-foreground">
+            {result.encryptedFileName}
+          </p>
+
+          <Stagger className="mt-5 flex flex-wrap justify-center gap-1.5">
+            <StaggerItem className="chip">
+              <ShieldCheck className="size-3.5" />
+              {secure ? "AES-256-GCM" : result.algorithm.replaceAll("_", " + ")}
+            </StaggerItem>
+            <StaggerItem className="chip">
+              <HardDrive className="size-3.5" />
+              {formatBytes(result.encryptedSize)}
+            </StaggerItem>
+            <StaggerItem className="chip">
+              <Clock className="size-3.5" />
+              {result.durationMs.toFixed(0)} ms
+            </StaggerItem>
+          </Stagger>
+
+          <Button
+            size="lg"
+            className="mt-6 w-full"
             onClick={() =>
               downloadBlob(result.packageBlob, result.encryptedFileName)
             }
           >
-            <Download className="size-4" /> Download .spx package
-          </button>
-        </div>
-        <div className="space-y-5">
-          {result.mode === "secure" ? (
-            <Notice title="Share the password separately">
-              This package does not contain the password or the derived key.
-              Agree on a separate, trusted channel for the recipient to receive
-              the password. SentryPix does not store it.
-            </Notice>
-          ) : (
-            <div className="surface-card">
-              <FileKey2 className="text-primary" />
-              <h2 className="mt-3 text-xl font-bold">
-                Classical recovery note
-              </h2>
-              <p className="mt-2 text-sm text-muted-foreground">
-                This educational package needs the separate recovery values.
-                Anyone with both files can restore the original.
-              </p>
-              {result.recoveryBlob && result.recoveryFileName && (
-                <button
-                  className="link-button-outline mt-5 w-full"
-                  onClick={() =>
-                    downloadBlob(result.recoveryBlob!, result.recoveryFileName!)
-                  }
-                >
-                  <Download className="size-4" /> Download recovery note
-                </button>
-              )}
-            </div>
+            <Download /> Download .spx package
+          </Button>
+          {!secure && result.recoveryBlob && result.recoveryFileName && (
+            <Button
+              size="lg"
+              variant="outline"
+              className="mt-2 w-full"
+              onClick={() =>
+                downloadBlob(result.recoveryBlob!, result.recoveryFileName!)
+              }
+            >
+              <FileKey2 /> Download recovery note
+            </Button>
           )}
-          <Notice
-            tone={result.mode === "secure" ? "success" : "warning"}
-            title={
-              result.mode === "secure"
-                ? "Authenticated encryption"
-                : "Educational mode"
-            }
+
+          <div className="mt-5 flex justify-center">
+            {secure ? (
+              <Hint icon={KeyRound}>Send the password separately.</Hint>
+            ) : (
+              <Hint tone="warning">Not secure: for learning only.</Hint>
+            )}
+          </div>
+        </FadeIn>
+
+        <FadeIn
+          delay={0.2}
+          className="mt-4 flex flex-wrap justify-center gap-2"
+        >
+          <Link
+            href="/encrypt"
+            className={buttonVariants({ variant: "ghost" })}
+            onClick={reset}
           >
-            {result.mode === "secure"
-              ? "AES-GCM will reject a wrong password or modified authenticated package data during decryption."
-              : "A checksum verifies recovered bytes but does not make Caesar or Rail Fence suitable for confidential files."}
-          </Notice>
-        </div>
-      </div>
-      <div className="mt-7 flex flex-wrap gap-3">
-        <Link href="/encrypt" className="link-button-outline" onClick={reset}>
-          Encrypt another file
-        </Link>
-        <Link href="/decrypt" className="link-button">
-          Open Decrypt
-        </Link>
+            Encrypt another
+          </Link>
+          <Link
+            href="/decrypt"
+            className={cn(buttonVariants({ variant: "ghost" }))}
+          >
+            Go to Decrypt
+          </Link>
+        </FadeIn>
       </div>
     </section>
-  )
-}
-
-function Detail({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="mt-1 font-semibold break-all">{value}</dd>
-    </div>
   )
 }
