@@ -38,9 +38,6 @@ const yours = [
     "Password delivery",
     "Send it through a different channel than the package.",
   ],
-  ["Device trust", "Malware on either device can see the file."],
-  ["After decryption", "SentryPix can’t control the restored copy."],
-  ["Classical mode", "Caesar and Rail Fence are for learning, not protection."],
 ] as const
 
 function Column({
