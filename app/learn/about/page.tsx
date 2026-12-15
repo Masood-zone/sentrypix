@@ -29,7 +29,7 @@ export default function AboutPage() {
     <>
       <PageHero
         title="About"
-        description="A final-year software project on protecting files before transfer."
+        description=""
       />
       <section className="page-container grid gap-4 md:grid-cols-[1.2fr_1fr]">
         <FadeIn className="surface-card flex items-center gap-5">
