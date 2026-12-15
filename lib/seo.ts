@@ -20,11 +20,21 @@ export const siteConfig = {
   tagline: "Protect confidential files before transfer.",
   description: "Encrypt confidential files locally in your browser before sharing them through your usual organizational channels. Secure Mode uses password-based AES-256-GCM; Classical Mode is educational.",
   url: resolveSiteUrl(),
-  author: {
-    name: "Mike Coffie",
-    role: "Developer and Researcher",
-  },
+  authors: [
+    {
+      name: "Gollo Francis Mulders Valerius",
+      role: "Researcher and Project Lead",
+      indexNumber: "5230160094",
+    },
+    {
+      name: "Benice Abrokwa Boatemaa",
+      role: "Frontend Designer and UI/UX Researcher",
+      indexNumber: "5230160093",
+    },
+  ],
 } as const
+
+export type ProjectAuthor = (typeof siteConfig.authors)[number]
 
 interface PageMetadataOptions {
   title: string

@@ -18,11 +18,11 @@ const structuredData = {
     price: "0",
     priceCurrency: "USD",
   },
-  author: {
+  author: siteConfig.authors.map(({ name, role }) => ({
     "@type": "Person",
-    name: siteConfig.author.name,
-    jobTitle: siteConfig.author.role,
-  },
+    name,
+    jobTitle: role,
+  })),
   featureList: [
     "Local browser file encryption",
     "AES-256-GCM authenticated encryption",

@@ -41,12 +41,19 @@ export default function AboutPage() {
             className="size-16 shrink-0 object-contain"
           />
           <div>
-            <p className="font-heading text-lg font-semibold">
-              {siteConfig.author.name}
-            </p>
-            <p className="text-sm text-muted-foreground">
-              {siteConfig.author.role} · Index 5221040080
-            </p>
+            <p className="text-sm font-medium">Project team</p>
+            <ul className="mt-2 space-y-3">
+              {siteConfig.authors.map((author) => (
+                <li key={author.indexNumber}>
+                  <p className="font-heading text-lg font-semibold">
+                    {author.name}
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    {author.role} · Index {author.indexNumber}
+                  </p>
+                </li>
+              ))}
+            </ul>
           </div>
         </FadeIn>
         <FadeIn delay={0.08} className="surface-card">
@@ -59,14 +66,7 @@ export default function AboutPage() {
             ))}
           </div>
         </FadeIn>
-        <FadeIn delay={0.16} className="surface-card md:col-span-2">
-          <p className="text-sm font-medium">From CipherPix to SentryPix</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            CipherPix demonstrated Caesar and Rail Fence on files. SentryPix
-            adds AES-256-GCM for real protection and can still open old .cpx
-            packages.
-          </p>
-        </FadeIn>
+      
       </section>
     </>
   )
