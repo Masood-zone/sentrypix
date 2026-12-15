@@ -56,11 +56,13 @@ export async function encryptSecureFile(
   password: string,
   onStage?: (stage: "deriving-key" | "encrypting" | "packaging") => void
 ): Promise<Uint8Array> {
+
   const plaintext = encodeSecureContent(metadata, bytes)
   const salt = crypto.getRandomValues(new Uint8Array(16))
   const iv = crypto.getRandomValues(new Uint8Array(12))
   onStage?.("deriving-key")
   const key = await deriveSecureKey(password, salt)
+  
   const headerBytes = encodeSpxHeader({
     magic: SPX_MAGIC,
     version: SPX_VERSION,
