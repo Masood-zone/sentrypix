@@ -110,6 +110,7 @@ type SelectedFile = {
   previewUrl?: string
 }
 
+// Validation schemas
 const secureSchema = z
   .object({
     outputName: z.string().max(120),
@@ -122,6 +123,7 @@ const secureSchema = z
     path: ["confirmPassword"],
     message: "Passwords do not match.",
   })
+// Classical encryption schema
 const classicalOutput = { outputName: z.string().max(120) }
 const caesarKey = z.coerce.number<number>().int().min(1).max(255)
 const railCount = z.coerce.number<number>().int().min(2).max(10)
@@ -275,6 +277,7 @@ export function EncryptionWorkflow() {
           ? { width: selected.width, height: selected.height }
           : {}),
       }
+// AES-256 GCM Encryption Algorithm Function
       const response =
         mode === "secure"
           ? await encryptSecureInWorker(
@@ -402,12 +405,12 @@ export function EncryptionWorkflow() {
           onChange={selectMode}
           options={[
             { value: "secure", label: "Secure", badge: "Recommended" },
-            { value: "classical", label: "Classical" },
+            // { value: "classical", label: "Classical" },
           ]}
         />
-        <Reveal show={mode === "classical"}>
+        {/* <Reveal show={mode === "classical"}>
           <Hint tone="warning">Learning mode. Not for sensitive files.</Hint>
-        </Reveal>
+        </Reveal> */}
 
         <AnimatePresence mode="wait" initial={false}>
           {!selected ? (
