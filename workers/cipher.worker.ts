@@ -1,3 +1,28 @@
+/**
+ * ============================================================================
+ * BACKGROUND WORKER: runs the encryption off the main page   [workers/cipher.worker.ts]
+ * ============================================================================
+ * This file does NOT contain any cipher itself. It is the "dispatcher": it
+ * receives a job from the page (via worker-client.ts), picks the right
+ * algorithm file, runs it, and sends the result back. Running here keeps the
+ * page smooth, because the 600,000-round key-making is slow on purpose.
+ *
+ * JOB TYPE (request.type)       ->  WHAT IT CALLS                  ALGORITHMS
+ *  "encrypt-secure"             ->  encryptSecureFile()  secure.ts    AES-256-GCM, PBKDF2, random salt/IV
+ *  "decrypt-secure"             ->  decryptSecureFile()  secure.ts    AES-256-GCM (checks the tamper seal)
+ *  "encrypt-classical"          ->  encryptClassicalFile() classical.ts  Caesar / Rail Fence + SHA-256 fingerprint
+ *                                   then decryptClassicalFile() immediately, to double-check the result
+ *  "decrypt-classical"          ->  decryptClassicalFile() classical.ts  undo ciphers + compare SHA-256 fingerprint
+ *  "decrypt-legacy"             ->  caesarDecrypt / railFenceDecrypt / checksumMatches (crypto.ts)
+ *                                   for older CipherPix (.cpx) files
+ *
+ * The stage() helper reports progress ("deriving-key", "encrypting",
+ * "verifying", ...) back to the screen so the progress bar can update.
+ *
+ * Web Crypto (crypto.subtle) is available inside workers, which is why the
+ * real maths can run here. Nothing is sent over the network.
+ * ============================================================================
+ */
 /// <reference lib="webworker" />
 
 import {

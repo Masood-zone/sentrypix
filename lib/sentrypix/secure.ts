@@ -1,3 +1,37 @@
+/**
+ * ============================================================================
+ * SECURE MODE: the real encryption (AES-256-GCM)          [lib/sentrypix/secure.ts]
+ * ============================================================================
+ * Everything here is done by the browser's built-in Web Crypto API
+ * (crypto.subtle / crypto.getRandomValues). We never write our own maths.
+ *
+ * WHAT IS USED, AND WHERE (search for the function name):
+ *
+ *  1. deriveSecureKey()      PBKDF2-HMAC-SHA-256, 600,000 rounds
+ *       -> Turns the typed password + a random salt into a 256-bit key.
+ *          Slow on purpose, so guessing passwords is expensive.
+ *          Web Crypto calls: subtle.importKey() then subtle.deriveKey().
+ *          The key is created with extractable:false (JS can't read it back).
+ *
+ *  2. encryptSecureFile()    Random numbers + AES-256-GCM
+ *       -> getRandomValues() makes a 16-byte salt and a 12-byte IV (one-time
+ *          number), fresh for every file.
+ *       -> subtle.encrypt("AES-GCM") scrambles the file AND adds a 16-byte
+ *          tamper seal (the "tag"). The readable header is passed as
+ *          additionalData, so the seal covers the header too.
+ *
+ *  3. decryptSecureFile()    AES-256-GCM, decrypt + verify
+ *       -> Rebuilds the key from the typed password + the salt in the header,
+ *          then subtle.decrypt() checks the seal. Wrong password OR a changed
+ *          file = the seal fails = one generic error (SECURE_FAILURE_MESSAGE).
+ *
+ * NOT USED HERE: Caesar / Rail Fence (those are Classical mode, see crypto.ts
+ * and classical.ts). The file container format (.spx) lives in spx-package.ts.
+ *
+ * CALL CHAIN: encryption-workflow.tsx -> worker-client.ts
+ *             -> workers/cipher.worker.ts -> this file
+ * ============================================================================
+ */
 import {
   createSpxPackage,
   encodeSecureContent,

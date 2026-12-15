@@ -1,3 +1,38 @@
+/**
+ * ============================================================================
+ * ENCRYPT SCREEN: what the user clicks   [components/sentrypix/encryption-workflow.tsx]
+ * ============================================================================
+ * This is the user interface only. It does NOT encrypt anything by itself: it
+ * collects the file + password (or recovery key) and hands the job down to the
+ * worker. The cryptography itself is in secure.ts / crypto.ts / classical.ts.
+ *
+ * WHAT IS USED, AND WHERE (search for the name):
+ *
+ *  mode "secure"    (Recommended)
+ *    - generateStrongPassword()   password.ts: random strong password
+ *                                 (uses crypto.getRandomValues). Wand button.
+ *    - passwordStrength()         password.ts: weak / fair / strong meter
+ *    - encryptSecureInWorker()    worker-client.ts -> cipher.worker.ts
+ *                                 -> secure.ts: AES-256-GCM + PBKDF2
+ *
+ *  mode "classical"   (learning only, NOT safe for secrets)
+ *    - generateCaesarKey()        crypto.ts: random Caesar shift (1-255),
+ *                                 the "auto-generate key" setting / button
+ *    - encryptClassicalInWorker() worker-client.ts -> cipher.worker.ts
+ *                                 -> classical.ts: Caesar / Rail Fence
+ *                                 + SHA-256 fingerprint
+ *    - createSpxRecoveryNote()    recovery.ts: the plain-text note that holds
+ *                                 the Caesar key and rail count
+ *
+ *  Both modes
+ *    - downloadBlob() / SPX_MIME_TYPE   save the finished .spx file
+ *    - crypto.randomUUID()              just an ID for the history entry;
+ *                                       not used for security
+ *
+ * FLOW: pick file -> choose mode -> password or key -> onSubmit builds the
+ * request -> worker encrypts -> result page offers the .spx download.
+ * ============================================================================
+ */
 "use client"
 
 import {
