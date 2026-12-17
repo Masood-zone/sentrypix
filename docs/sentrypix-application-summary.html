@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SentryPix — Application Summary</title>
+<style>
+  @page { size: A4; margin: 0; }
+  :root {
+    --bg: #ffffff; --surface: #f4f7fb; --surface-2: #eef3f9; --fg: #14213a; --muted: #5a6783;
+    --border: #dde4ee; --primary: #122a50; --accent: #406da7; --accent-soft: #e4ecf7;
+    --code-bg: #0e2240; --code-fg: #dfe8f5; --c-kw: #8fb6ff; --c-str: #9fd6a8; --c-com: #7f93b3; --c-num: #f5c27a; --c-fn: #ffffff;
+    --cover-from: #0e2240; --cover-to: #1a3a66; --cover-fg: #ffffff; --cover-muted: #b9c8de;
+    --ok: #16803d; --warn: #b45309;
+  }
+  body.dark {
+    --bg: #000000; --surface: #0d0d0f; --surface-2: #141418; --fg: #ececf0; --muted: #9a9aa6;
+    --border: #26262c; --primary: #ffffff; --accent: #7aa7e6; --accent-soft: #10192a;
+    --code-bg: #0b0b0d; --code-fg: #dcdce4; --c-kw: #8fb6ff; --c-str: #9fd6a8; --c-com: #6c6c78; --c-num: #f5c27a; --c-fn: #ffffff;
+    --cover-from: #000000; --cover-to: #000000; --cover-fg: #ffffff; --cover-muted: #9a9aa6;
+    --ok: #4ade80; --warn: #fbbf24;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Inter", system-ui, sans-serif; color: var(--fg); background: var(--bg);
+    font-size: 10pt; line-height: 1.5; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    font-feature-settings: "cv11", "ss01";
+  }
+  .page {
+    width: 210mm; height: 297mm; padding: 18mm 20mm 20mm; position: relative; overflow: hidden;
+    background: var(--bg); page-break-after: always; break-after: page;
+  }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+  .running { position: absolute; top: 9mm; left: 20mm; right: 20mm; display: flex; justify-content: space-between;
+    font-size: 7.5pt; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .footer { position: absolute; bottom: 9mm; left: 20mm; right: 20mm; display: flex; justify-content: space-between;
+    font-size: 7.5pt; color: var(--muted); border-top: 1px solid var(--border); padding-top: 3mm; }
+  h1, h2, h3 { font-family: "Inter Display", "Inter", sans-serif; color: var(--primary); margin: 0; letter-spacing: -0.015em; }
+  h2 { font-size: 20pt; font-weight: 700; margin-bottom: 2mm; }
+  h3 { font-size: 11.5pt; font-weight: 650; margin: 5mm 0 2mm; }
+  .eyebrow { font-size: 8pt; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: 2mm; }
+  .lede { font-size: 11pt; color: var(--muted); margin: 0 0 5mm; max-width: 155mm; }
+  p { margin: 0 0 3mm; }
+  ul { margin: 0 0 3mm; padding-left: 5mm; } li { margin-bottom: 1.2mm; }
+  strong { font-weight: 650; }
+  code { font-variant-ligatures: none; font-family: "JetBrains Mono", monospace; font-size: 8.8pt; background: var(--surface-2); padding: .3mm 1.2mm; border-radius: 1mm; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 6mm 0; }
+
+  /* cover */
+  .cover { background: linear-gradient(160deg, var(--cover-from), var(--cover-to)); color: var(--cover-fg); padding: 28mm 22mm; display: flex; flex-direction: column; }
+  .cover .logo { display: flex; align-items: center; gap: 3.5mm; font-weight: 700; font-size: 13pt; letter-spacing: -0.01em; }
+  .cover .mark { width: 11mm; height: 11mm; border-radius: 3mm; border: 1.4px solid rgba(255,255,255,.35); display: grid; place-items: center; }
+  .cover h1 { color: var(--cover-fg); font-size: 40pt; line-height: 1.05; font-weight: 700; margin-top: 62mm; letter-spacing: -0.03em; }
+  .cover .sub { font-size: 14pt; color: var(--cover-muted); margin-top: 6mm; max-width: 140mm; line-height: 1.45; }
+  .cover .meta { margin-top: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm; border-top: 1px solid rgba(255,255,255,.18); padding-top: 6mm; }
+  .cover .meta div span { display: block; font-size: 7.5pt; letter-spacing: .12em; text-transform: uppercase; color: var(--cover-muted); margin-bottom: 1mm; }
+  .cover .meta div { font-size: 10pt; font-weight: 500; }
+
+  /* components */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 3mm; padding: 3.5mm 4.5mm; }
+  .card h4 { margin: 0 0 1.5mm; font-size: 10.5pt; font-weight: 650; color: var(--primary); }
+  .card p { margin: 0; font-size: 9pt; color: var(--muted); line-height: 1.5; }
+  .num { font-family: "Inter Display"; font-size: 20pt; font-weight: 700; color: var(--primary); line-height: 1; }
+  .numlabel { font-size: 8.5pt; color: var(--muted); margin-top: 1.5mm; }
+  .callout { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 4mm 5mm; border-radius: 0 2mm 2mm 0; font-size: 9.8pt; margin: 4mm 0; }
+  .callout.warn { border-left-color: var(--warn); }
+  table { width: 100%; border-collapse: collapse; font-size: 9.3pt; margin: 2mm 0 4mm; }
+  th { text-align: left; font-weight: 600; color: var(--muted); font-size: 7.8pt; letter-spacing: .08em; text-transform: uppercase; padding: 2mm 2.5mm; border-bottom: 1.5px solid var(--border); }
+  td { padding: 1.8mm 2.5mm; border-bottom: 1px solid var(--border); vertical-align: top; }
+  td.mono { font-family: "JetBrains Mono", monospace; font-size: 8.5pt; white-space: nowrap; }
+
+  /* flow */
+  .flow { display: flex; align-items: stretch; gap: 0; margin: 3mm 0 5mm; }
+  .step { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 2.5mm; padding: 3.5mm; font-size: 8.6pt; line-height: 1.4; }
+  .step b { display: block; font-size: 9.2pt; color: var(--primary); margin-bottom: 1mm; }
+  .step i { font-style: normal; display: inline-block; font-size: 7.2pt; font-weight: 700; color: var(--accent); letter-spacing: .1em; margin-bottom: 1mm; }
+  .arrow { width: 5mm; display: grid; place-items: center; color: var(--muted); font-size: 10pt; }
+
+  /* byte layout */
+  .bytes { display: flex; border: 1px solid var(--border); border-radius: 2.5mm; overflow: hidden; margin: 3mm 0 2mm; font-size: 8.3pt; }
+  .bytes div { padding: 3mm; border-right: 1px solid var(--border); }
+  .bytes div:last-child { border-right: none; }
+  .bytes b { display: block; color: var(--primary); font-size: 9pt; }
+  .bytes span { color: var(--muted); font-family: "JetBrains Mono", monospace; font-size: 7.6pt; }
+  .b-plain { background: var(--surface); } .b-enc { background: var(--accent-soft); }
+
+  /* code */
+  pre { background: var(--code-bg); color: var(--code-fg); font-family: "JetBrains Mono", monospace; font-size: 7.4pt; line-height: 1.5; font-variant-ligatures: none;
+        padding: 3.5mm 4.5mm; border-radius: 3mm; margin: 2mm 0 4mm; white-space: pre; overflow: hidden; border: 1px solid var(--border); }
+  .file { font-family: "JetBrains Mono", monospace; font-size: 7.8pt; color: var(--muted); margin-top: 3mm; }
+  .k { color: var(--c-kw); } .s { color: var(--c-str); } .c { color: var(--c-com); font-style: italic; } .n { color: var(--c-num); } .f { color: var(--c-fn); font-weight: 600; }
+  .pill { display: inline-block; font-size: 7.6pt; font-weight: 600; padding: .6mm 2.2mm; border-radius: 10mm; background: var(--accent-soft); color: var(--accent); margin-right: 1.5mm; }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<section class="page cover">
+  <div class="logo">
+    <div class="mark">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><rect x="9" y="10.5" width="6" height="5" rx="1"/><path d="M10 10.5V9a2 2 0 0 1 4 0v1.5"/></svg>
+    </div>
+    SentryPix
+  </div>
+  <h1>Application<br>Summary</h1>
+  <div class="sub">Browser-based file encryption that protects confidential files before they travel through the channels an organisation already uses.</div>
+  <div class="meta">
+    <div><span>Document</span>Technical overview</div>
+    <div><span>Core cipher</span>AES-256-GCM</div>
+    <div><span>Date</span>December 2026</div>
+  </div>
+</section>
+
+<!-- ============ 1. OVERVIEW ============ -->
+<section class="page">
+  <div class="running"><span>SentryPix</span><span>Application Summary</span></div>
+  <div class="eyebrow">01 · Overview</div>
+  <h2>What SentryPix is</h2>
+  <p class="lede">SentryPix is a web application that encrypts any file inside the user's own browser, packages it as a single <code>.spx</code> file, and restores it on the recipient's side with a shared password. No file, password or key ever leaves the device.</p>
+
+  <div class="grid3" style="margin-bottom:4mm">
+    <div class="card"><div class="num">256-bit</div><div class="numlabel">AES-GCM key, never extractable from the browser</div></div>
+    <div class="card"><div class="num">600,000</div><div class="numlabel">PBKDF2 rounds to slow down password guessing</div></div>
+    <div class="card"><div class="num">0</div><div class="numlabel">servers, uploads, accounts or databases involved</div></div>
+  </div>
+
+  <h3>The problem it solves</h3>
+  <p>Most organisations already move files through email, intranets, shared drives and chat tools. Those channels are convenient, but files sent through them can be forwarded, cached, mis-addressed or exposed if an account is breached. Rolling out a new secure-transfer platform is costly and changes how people work.</p>
+  <p>SentryPix takes a different route: <strong>it does not replace the transfer channel, it protects the file before it enters it.</strong> If the encrypted package is intercepted, forwarded or leaked, it is unreadable without the password, and any change to it is detected.</p>
+
+  <h3>The special use case</h3>
+  <div class="flow">
+    <div class="step"><i>STEP 1</i><b>Encrypt locally</b>The sender drops a file into SentryPix and chooses or generates a strong password.</div>
+    <div class="arrow">→</div>
+    <div class="step"><i>STEP 2</i><b>Send as usual</b>The <code>.spx</code> package goes out by email, drive, intranet or chat — unchanged workflow.</div>
+    <div class="arrow">→</div>
+    <div class="step"><i>STEP 3</i><b>Share password apart</b>The password travels on a separate channel, such as a phone call or in person.</div>
+    <div class="arrow">→</div>
+    <div class="step"><i>STEP 4</i><b>Restore</b>The recipient opens SentryPix, enters the password and gets the original file back.</div>
+  </div>
+
+  <h3>Who it is for</h3>
+  <ul>
+    <li><strong>Offices and SMEs</strong> sending contracts, payroll sheets, HR records or financial reports over ordinary email.</li>
+    <li><strong>Schools and institutions</strong> exchanging exam papers, results or student data across shared drives.</li>
+    <li><strong>Individuals</strong> who want to store or send a sensitive document without installing software or creating an account.</li>
+    <li><strong>Students of cryptography</strong>, through a separate Classical Mode that demonstrates Caesar and Rail Fence ciphers on real files.</li>
+  </ul>
+  <p>Any non-empty file type is accepted — PDF, DOCX, XLSX, PPTX, images, ZIP archives, audio, video, text and source code — within a configurable 5, 10 or 20 MB limit.</p>
+
+  <div class="footer"><span>SentryPix · Application Summary</span><span>2</span></div>
+</section>
+
+<!-- ============ 2. ADVANTAGES ============ -->
+<section class="page">
+  <div class="running"><span>SentryPix</span><span>Application Summary</span></div>
+  <div class="eyebrow">02 · Advantages</div>
+  <h2>Why SentryPix</h2>
+  <p class="lede">The design choices behind SentryPix favour privacy, standard cryptography and zero friction for the people using it.</p>
+
+  <div class="grid2">
+    <div class="card"><h4>Private by architecture</h4><p>Encryption happens entirely in the browser. There is no upload API, no cloud store, no database and no login — so there is nothing on a server to breach.</p></div>
+    <div class="card"><h4>Standard, audited cryptography</h4><p>All secure operations use the browser's native Web Crypto API (AES-256-GCM, PBKDF2, SHA-256). SentryPix never implements its own cipher maths.</p></div>
+    <div class="card"><h4>Tamper detection built in</h4><p>AES-GCM adds a 128-bit authentication tag that also covers the package header. A wrong password or a single changed byte makes decryption fail safely.</p></div>
+    <div class="card"><h4>Works with existing channels</h4><p>No new platform to adopt. The <code>.spx</code> file is just an attachment, so email, drives and chat tools carry it as normal.</p></div>
+    <div class="card"><h4>Metadata stays hidden</h4><p>The original file name, type, size, date and image dimensions are encrypted together with the content, so the package reveals almost nothing.</p></div>
+    <div class="card"><h4>Smooth on any device</h4><p>Heavy work runs in a Web Worker, keeping the interface responsive while the deliberately slow key derivation runs.</p></div>
+    <div class="card"><h4>Nothing to install</h4><p>It is a web app: open the page and use it. Results live in memory only and vanish on refresh, so nothing lingers.</p></div>
+    <div class="card"><h4>Educational value</h4><p>Classical Mode lets learners apply historic ciphers to real files and see — with SHA-256 verification — how reversible transformations behave.</p></div>
+  </div>
+
+  <h3>SentryPix compared with common alternatives</h3>
+  <table>
+    <tr><th></th><th>Plain email / drive</th><th>Password-protected ZIP</th><th>SentryPix</th></tr>
+    <tr><td><strong>Content encrypted</strong></td><td>No</td><td>Depends on tool settings</td><td>Always, AES-256-GCM</td></tr>
+    <tr><td><strong>File name hidden</strong></td><td>No</td><td>Usually visible</td><td>Yes, encrypted inside payload</td></tr>
+    <tr><td><strong>Tamper detection</strong></td><td>No</td><td>Limited</td><td>Yes, authentication tag</td></tr>
+    <tr><td><strong>Software needed</strong></td><td>None</td><td>Archiver on both sides</td><td>A modern browser</td></tr>
+    <tr><td><strong>Data sent to a server</strong></td><td>Yes</td><td>No</td><td>No</td></tr>
+  </table>
+
+  <div class="footer"><span>SentryPix · Application Summary</span><span>3</span></div>
+</section>
+
+<!-- ============ 3. ALGORITHM ============ -->
+<section class="page">
+  <div class="running"><span>SentryPix</span><span>Application Summary</span></div>
+  <div class="eyebrow">03 · How the algorithm works</div>
+  <h2>Secure Mode, step by step</h2>
+  <p class="lede">Secure Mode is the default. It combines a password-based key derivation function with an authenticated cipher, so that a human password becomes a strong key and every package carries its own tamper seal.</p>
+
+  <h3>Encryption</h3>
+  <table>
+    <tr><th style="width:8mm">#</th><th style="width:44mm">Stage</th><th>What happens</th></tr>
+    <tr><td>1</td><td><strong>Bundle</strong></td><td>File details (name, MIME type, extension, size, date) are serialised to JSON, length-prefixed and placed in front of the file bytes.</td></tr>
+    <tr><td>2</td><td><strong>Randomness</strong></td><td>A fresh 16-byte <em>salt</em> and 12-byte <em>IV</em> are generated with <code>crypto.getRandomValues()</code> for every file.</td></tr>
+    <tr><td>3</td><td><strong>Key derivation</strong></td><td>PBKDF2-HMAC-SHA-256 runs 600,000 rounds over password + salt to produce a 256-bit AES key, created as <em>non-extractable</em>.</td></tr>
+    <tr><td>4</td><td><strong>Header</strong></td><td>A readable header records the algorithm, KDF settings, salt, IV, tag length and payload length.</td></tr>
+    <tr><td>5</td><td><strong>Encrypt + seal</strong></td><td>AES-256-GCM encrypts the bundle. The exact header bytes are passed as <em>additional authenticated data</em>, so the 128-bit tag protects them too.</td></tr>
+    <tr><td>6</td><td><strong>Package</strong></td><td>Header and ciphertext are joined into one <code>.spx</code> file and re-parsed once as a self-check before download.</td></tr>
+  </table>
+
+  <h3>Decryption</h3>
+  <p>The recipient's browser parses and validates the header, re-derives the same key from the typed password and the stored salt, then calls AES-GCM decrypt. GCM verifies the tag <em>before</em> releasing any plaintext. A wrong password, a modified header or a corrupted payload all produce the same generic error, so an attacker learns nothing about which part failed. On success, the inner metadata is validated and the original file is rebuilt with its original name and type.</p>
+
+  <h3>Why these choices</h3>
+  <div class="grid3">
+    <div class="card"><h4>PBKDF2 · 600k</h4><p>Each password guess costs 600,000 hash rounds, making brute-force attacks far more expensive. The figure follows current OWASP guidance.</p></div>
+    <div class="card"><h4>Unique salt &amp; IV</h4><p>The same file and password never give the same output, and a key/IV pair is never reused — a core safety rule for GCM.</p></div>
+    <div class="card"><h4>AEAD</h4><p>GCM is authenticated encryption: confidentiality and integrity in one step, with the header bound into the seal.</p></div>
+  </div>
+
+  <div class="footer"><span>SentryPix · Application Summary</span><span>4</span></div>
+</section>
+
+<!-- ============ 4. FORMAT + CLASSICAL ============ -->
+<section class="page">
+  <div class="running"><span>SentryPix</span><span>Application Summary</span></div>
+  <div class="eyebrow">04 · Package format &amp; Classical Mode</div>
+  <h2>The <span style="font-family:'JetBrains Mono';font-size:17pt">.spx</span> container</h2>
+  <p class="lede">Every package follows one compact, versioned binary layout. Parsers check every length and reject anything malformed before decryption is attempted.</p>
+
+  <div class="bytes">
+    <div class="b-plain" style="flex:.9"><b>Magic</b><span>4 B · "SPX1"</span></div>
+    <div class="b-plain" style="flex:.8"><b>Version</b><span>1 B · 0x01</span></div>
+    <div class="b-plain" style="flex:1.1"><b>Header length</b><span>4 B · big-endian</span></div>
+    <div class="b-plain" style="flex:2"><b>JSON header</b><span>≤ 64 KiB · authenticated</span></div>
+    <div class="b-enc" style="flex:3"><b>Encrypted payload</b><span>metadata + file bytes + 16 B tag</span></div>
+  </div>
+  <p style="font-size:9pt;color:var(--muted)">Grey: readable but sealed by the authentication tag. Blue: encrypted. The package never contains the password or the derived key.</p>
+
+  <h3>Validation rules</h3>
+  <ul>
+    <li>Headers and inner metadata are validated with <strong>Zod</strong> schemas: exact algorithm names, a fixed 600,000 iteration count, hex-only salt/IV of exact length.</li>
+    <li>The declared payload length must equal the real payload length; unsupported versions and non-UTF-8 JSON are rejected.</li>
+    <li>Legacy <code>.cpx</code> packages from the earlier CipherPix project remain decryptable for backward compatibility.</li>
+  </ul>
+
+  <hr>
+
+  <h2 style="font-size:16pt">Classical Mode <span class="pill" style="vertical-align:middle">Learning only</span></h2>
+  <p style="margin-top:2mm">Classical Mode applies historic ciphers byte-by-byte to any file. It is designed for teaching, not protection.</p>
+  <div class="grid3">
+    <div class="card"><h4>Caesar</h4><p>Each byte is shifted by a key from 1–255, modulo 256: <code>(b + k) &amp; 0xff</code>. Substitution only.</p></div>
+    <div class="card"><h4>Rail Fence</h4><p>Bytes are written in a zig-zag across 2–10 rails and read row by row. Transposition only.</p></div>
+    <div class="card"><h4>Hybrid</h4><p>Caesar first, then Rail Fence — substitution plus transposition — reversed in the opposite order.</p></div>
+  </div>
+  <p style="margin-top:4mm">A <strong>SHA-256</strong> fingerprint of the original file is stored in the header. After decryption the fingerprint is recomputed and compared, proving the exact bytes were recovered. Keys are kept in a separate <code>.spx-key.json</code> recovery note.</p>
+  <div class="callout warn">Classical ciphers can be broken in seconds. The SHA-256 check confirms correct recovery but does <strong>not</strong> make these algorithms secure. Use Secure Mode for any real information.</div>
+
+  <div class="footer"><span>SentryPix · Application Summary</span><span>5</span></div>
+</section>
+
+<!-- ============ 5. ARCHITECTURE ============ -->
+<section class="page">
+  <div class="running"><span>SentryPix</span><span>Application Summary</span></div>
+  <div class="eyebrow">05 · Architecture</div>
+  <h2>How the code is organised</h2>
+  <p class="lede">A Next.js front end with all cryptography isolated in a small library and executed in a background worker.</p>
+
+  <div class="flow">
+    <div class="step"><i>UI</i><b>Workflow component</b><code>encryption-workflow.tsx</code><br>collects file + password</div>
+    <div class="arrow">→</div>
+    <div class="step"><i>BRIDGE</i><b>Worker client</b><code>worker-client.ts</code><br>transfers bytes, relays progress</div>
+    <div class="arrow">→</div>
+    <div class="step"><i>THREAD</i><b>Cipher worker</b><code>cipher.worker.ts</code><br>dispatches the job</div>
+    <div class="arrow">→</div>
+    <div class="step"><i>CORE</i><b>Crypto library</b><code>secure.ts</code> · <code>spx-package.ts</code><br>does the work</div>
+  </div>
+
+  <table>
+    <tr><th>Module</th><th>Responsibility</th></tr>
+    <tr><td class="mono">lib/sentrypix/secure.ts</td><td>Key derivation, AES-256-GCM encryption and authenticated decryption.</td></tr>
+    <tr><td class="mono">lib/sentrypix/spx-package.ts</td><td>Binary <code>.spx</code> layout, Zod schemas, encoders and strict parsers.</td></tr>
+    <tr><td class="mono">lib/sentrypix/crypto.ts</td><td>Caesar, Rail Fence, hybrid ciphers and SHA-256 helpers.</td></tr>
+    <tr><td class="mono">lib/sentrypix/classical.ts</td><td>Classical package creation and checksum-verified restoration.</td></tr>
+    <tr><td class="mono">lib/sentrypix/password.ts</td><td>Unbiased strong-password generator and strength rating.</td></tr>
+    <tr><td class="mono">workers/cipher.worker.ts</td><td>Runs jobs off the main thread and reports stages to the progress bar.</td></tr>
+    <tr><td class="mono">stores/*.ts</td><td>Zustand stores: in-memory results, settings and activity history.</td></tr>
+  </table>
+
+  <h3>Technology stack</h3>
+  <p><span class="pill">Next.js 16</span><span class="pill">React 19</span><span class="pill">TypeScript</span><span class="pill">Tailwind CSS 4</span><span class="pill">shadcn/ui</span><span class="pill">Motion</span><span class="pill">Zustand</span><span class="pill">Zod</span><span class="pill">Web Crypto</span><span class="pill">Web Workers</span><span class="pill">Vitest</span></p>
+
+  <h3>Privacy by design</h3>
+  <ul>
+    <li>Packages and restored files are kept in memory only and are lost on refresh by design.</li>
+    <li>History stores only a summary (file name, operation, mode, size, result, time) — never passwords, keys, file contents or packages.</li>
+    <li>Settings and history use <code>localStorage</code> on the user's own device; nothing is transmitted.</li>
+    <li>Unit tests cover the ciphers, the <code>.spx</code> format, Secure Mode round-trips and tamper rejection.</li>
+  </ul>
+
+  <div class="footer"><span>SentryPix · Application Summary</span><span>6</span></div>
+</section>
+
+<!-- ============ 6. CODE ============ -->
+<section class="page">
+  <div class="running"><span>SentryPix</span><span>Application Summary</span></div>
+  <div class="eyebrow">06 · The code</div>
+  <h2>Key derivation &amp; encryption</h2>
+  <p class="lede" style="margin-bottom:2mm">Excerpts from the core library, lightly trimmed for length.</p>
+
+  <div class="file">lib/sentrypix/secure.ts — deriveSecureKey()</div>
+<pre class="hl">export async function deriveSecureKey(password: string, salt: Uint8Array): Promise&lt;CryptoKey&gt; {
+  if (!password) throw new Error("A password is required.")
+  const material = await crypto.subtle.importKey(
+    "raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]
+  )
+  return crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt, iterations: 600_000, hash: "SHA-256" },
+    material,
+    { name: "AES-GCM", length: 256 },
+    false,                         // non-extractable: JavaScript can never read the key
+    ["encrypt", "decrypt"]
+  )
+}</pre>
+
+  <div class="file">lib/sentrypix/secure.ts — encryptSecureFile()</div>
+<pre class="hl">const plaintext = encodeSecureContent(metadata, bytes)   // metadata + file bytes
+const salt = crypto.getRandomValues(new Uint8Array(16))
+const iv   = crypto.getRandomValues(new Uint8Array(12))
+const key  = await deriveSecureKey(password, salt)
+
+const headerBytes = encodeSpxHeader({
+  magic: SPX_MAGIC, version: SPX_VERSION, mode: "secure",
+  algorithm: "AES-256-GCM", kdf: "PBKDF2-HMAC-SHA-256", iterations: 600_000,
+  salt: hex(salt), iv: hex(iv), tagLength: 128,
+  payloadLength: plaintext.length + 16,
+})
+
+const encrypted = new Uint8Array(await crypto.subtle.encrypt(
+  { name: "AES-GCM", iv, additionalData: headerBytes, tagLength: 128 },
+  key, plaintext
+))
+return createSpxPackage(headerBytes, encrypted)          // header ‖ ciphertext ‖ tag</pre>
+
+  <div class="file">lib/sentrypix/secure.ts — decryptSecureFile()</div>
+<pre class="hl">try {
+  const parsed = parseSpxPackage(packageBytes)            // strict validation first
+  const key = await deriveSecureKey(password, unhex(parsed.header.salt))
+  const plain = new Uint8Array(await crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: unhex(parsed.header.iv),
+      additionalData: parsed.headerBytes, tagLength: parsed.header.tagLength },
+    key, parsed.payload
+  ))
+  return parseSecureContent(plain)                        // original name, type, bytes
+} catch {
+  throw new Error(SECURE_FAILURE_MESSAGE)                 // one generic error for all failures
+}</pre>
+
+  <div class="footer"><span>SentryPix · Application Summary</span><span>7</span></div>
+</section>
+
+<!-- ============ 7. CODE 2 ============ -->
+<section class="page">
+  <div class="running"><span>SentryPix</span><span>Application Summary</span></div>
+  <div class="eyebrow">06 · The code (continued)</div>
+  <h2>Package parsing &amp; classical ciphers</h2>
+
+  <div class="file">lib/sentrypix/spx-package.ts — parseSpxPackage()</div>
+<pre class="hl">if (input.length &lt; SPX_HEADER_SIZE) throw new Error("This SentryPix package is incomplete.")
+const magic = new TextDecoder().decode(input.subarray(0, 4))
+if (magic !== SPX_MAGIC) throw new Error("This is not a SentryPix package.")
+if (input[4] !== SPX_VERSION) throw new Error("Unsupported SentryPix package version.")
+
+const length = new DataView(input.buffer, input.byteOffset, input.byteLength).getUint32(5, false)
+if (!length || length &gt; MAX_HEADER_LENGTH || SPX_HEADER_SIZE + length &gt;= input.length)
+  throw new Error("Invalid SentryPix package length.")
+
+const payloadStart = SPX_HEADER_SIZE + length
+const result = spxHeaderSchema.safeParse(JSON.parse(utf8(input.subarray(9, payloadStart))))
+if (!result.success) throw new Error("Invalid SentryPix package metadata.")
+const payload = input.slice(payloadStart)
+if (result.data.payloadLength !== payload.length)
+  throw new Error("Encrypted payload length does not match package metadata.")</pre>
+
+  <div class="file">lib/sentrypix/crypto.ts — Caesar and Rail Fence</div>
+<pre class="hl">export function caesarEncrypt(input: Uint8Array, key: number): Uint8Array {
+  const output = new Uint8Array(input.length)
+  for (let i = 0; i &lt; input.length; i += 1) output[i] = (input[i] + key) &amp; 0xff
+  return output
+}
+
+function railForIndex(index: number, rails: number): number {
+  const cycle = 2 * (rails - 1)                 // zig-zag period
+  const position = index % cycle
+  return position &lt; rails ? position : cycle - position
+}
+
+export function railFenceEncrypt(input: Uint8Array, rails: number): Uint8Array {
+  const output = new Uint8Array(input.length)
+  let cursor = 0
+  for (let rail = 0; rail &lt; rails; rail += 1)
+    for (let i = 0; i &lt; input.length; i += 1)
+      if (railForIndex(i, rails) === rail) output[cursor++] = input[i]
+  return output
+}</pre>
+
+  <div class="file">lib/sentrypix/password.ts — unbiased password generator</div>
+<pre class="hl">const max = Math.floor(256 / PASSWORD_ALPHABET.length) * PASSWORD_ALPHABET.length
+while (result.length &lt; length) {
+  for (const value of crypto.getRandomValues(new Uint8Array(length))) {
+    // rejection sampling: discard values that would bias the alphabet
+    if (value &lt; max) result += PASSWORD_ALPHABET[value % PASSWORD_ALPHABET.length]
+    if (result.length === length) break
+  }
+}</pre>
+
+  <div class="footer"><span>SentryPix · Application Summary</span><span>8</span></div>
+</section>
+
+<!-- ============ 8. CLOSING ============ -->
+<section class="page">
+  <div class="running"><span>SentryPix</span><span>Application Summary</span></div>
+  <div class="eyebrow">07 · Scope &amp; summary</div>
+  <h2>Responsible use</h2>
+  <p class="lede">SentryPix makes no absolute security claims. Strong cryptography protects the file; people and devices still matter.</p>
+
+  <div class="grid2">
+    <div class="card"><h4>Use a strong, unique password</h4><p>The key is only as strong as the password. The built-in generator creates 24-character random passwords.</p></div>
+    <div class="card"><h4>Share the password separately</h4><p>Sending the password in the same email as the package defeats the purpose. Use a different channel.</p></div>
+    <div class="card"><h4>Trust the device</h4><p>A compromised browser, extension or operating system can see files before encryption or after decryption.</p></div>
+    <div class="card"><h4>Trust the recipient</h4><p>Once restored, the file is ordinary data again; SentryPix cannot control what the recipient does with it.</p></div>
+  </div>
+
+  <h3>Summary</h3>
+  <p>SentryPix offers a practical answer to a common problem: confidential files travelling through everyday channels. By encrypting in the browser with AES-256-GCM, deriving keys with 600,000 rounds of PBKDF2, sealing the header into the authentication tag and hiding all file metadata, it delivers strong protection without servers, accounts, installations or changes to how people already share files.</p>
+  <p>Its compact, versioned <code>.spx</code> format, strict validation, off-thread processing and in-memory-only results keep the application both robust and private, while Classical Mode adds a hands-on way to learn how historic ciphers work — and why they are no longer enough.</p>
+
+  <div class="callout" style="margin-top:8mm">
+    <strong>In one sentence:</strong> encrypt locally, send normally, share the password separately, restore safely.
+  </div>
+
+  <div class="footer"><span>SentryPix · Application Summary</span><span>9</span></div>
+</section>
+
+<script>
+  // Theme from URL hash
+  if (location.hash === "#dark") document.body.classList.add("dark")
+  // Minimal TypeScript highlighter
+  const KW = /\b(export|async|function|const|let|return|await|if|throw|new|for|while|try|catch|break|false|true|of|import|from)\b/
+  const TYPES = /\b(Uint8Array|Promise|CryptoKey|DataView|TextEncoder|TextDecoder|Error|Math|string|number)\b/
+  document.querySelectorAll("pre.hl").forEach(pre => {
+    const src = pre.textContent
+    const re = /(\/\/[^\n]*)|("(?:[^"\\]|\\.)*")|(\b\d[\d_]*\b|0x[0-9a-f]+)|(\b[A-Za-z_]\w*\b)|([\s\S])/g
+    let out = "", m
+    const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    while ((m = re.exec(src))) {
+      if (m[1]) out += `<span class="c">${esc(m[1])}</span>`
+      else if (m[2]) out += `<span class="s">${esc(m[2])}</span>`
+      else if (m[3]) out += `<span class="n">${esc(m[3])}</span>`
+      else if (m[4]) {
+        const w = m[4], next = src[re.lastIndex]
+        if (KW.test(w) && w.match(KW)[0] === w) out += `<span class="k">${w}</span>`
+        else if (TYPES.test(w) && w.match(TYPES)[0] === w) out += `<span class="k" style="opacity:.85">${w}</span>`
+        else if (next === "(") out += `<span class="f">${w}</span>`
+        else out += w
+      } else out += esc(m[5])
+    }
+    pre.innerHTML = out
+  })
+</script>
+</body>
+</html>
